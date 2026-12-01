@@ -1,0 +1,1243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daily log</title>
+    <style>
+      :root {
+        --bg: #e8edf0;
+        --panel: #f6f8f9;
+        --ink: #17222d;
+        --mute: #5d6b78;
+        --line: #c9d3da;
+        --acc: #1f6f78;
+        --acc-ink: #fff;
+        --m1: #b5524a;
+        --m2: #c98a4b;
+        --m3: #9a9a78;
+        --m4: #5f9c8a;
+        --m5: #2f7a9c;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10181f;
+          --panel: #18232c;
+          --ink: #e6edf1;
+          --mute: #93a3b0;
+          --line: #2a3a46;
+          --acc: #5fb7bf;
+          --acc-ink: #0b1418;
+          color-scheme: dark;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 20px 16px 60px;
+      }
+      h1 {
+        font:
+          600 28px/1.1 Georgia,
+          "Iowan Old Style",
+          Palatino,
+          serif;
+        margin: 8px 0 16px;
+        letter-spacing: -0.01em;
+      }
+      h2 {
+        font:
+          600 20px/1.2 Georgia,
+          "Iowan Old Style",
+          Palatino,
+          serif;
+        margin: 0 0 12px;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 20px;
+        overflow-x: auto;
+      }
+      nav button {
+        background: none;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        padding: 10px 12px;
+        font: inherit;
+        color: var(--mute);
+        cursor: pointer;
+      }
+      nav button[aria-selected="true"] {
+        color: var(--ink);
+        border-color: var(--acc);
+        font-weight: 600;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--acc);
+        outline-offset: 2px;
+      }
+      .btn {
+        background: var(--acc);
+        color: var(--acc-ink);
+        border: 0;
+        border-radius: 8px;
+        padding: 10px 16px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      .btn.alt {
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+      .btn.danger {
+        background: transparent;
+        color: var(--m1);
+        border: 1px solid var(--m1);
+      }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin: 16px 0 6px;
+      }
+      textarea,
+      input[type="date"],
+      select {
+        width: 100%;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+      }
+      textarea {
+        min-height: 130px;
+        resize: vertical;
+      }
+      .drop {
+        display: grid;
+        place-items: center;
+        min-height: 240px;
+        background: var(--panel);
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: pointer;
+        color: var(--mute);
+        text-align: center;
+        padding: 12px;
+      }
+      .drop img {
+        width: 100%;
+        max-height: 420px;
+        object-fit: contain;
+        display: block;
+      }
+      .moods {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      .moods button {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 2px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .moods button[aria-pressed="true"] {
+        color: #fff;
+        border-color: transparent;
+      }
+      .cal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+      }
+      .dow {
+        font-size: 13px;
+        color: var(--mute);
+        text-align: center;
+      }
+      .day {
+        aspect-ratio: 1;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel) center/cover no-repeat;
+        position: relative;
+        cursor: pointer;
+        padding: 0;
+        overflow: hidden;
+      }
+      .day span {
+        position: absolute;
+        top: 3px;
+        left: 5px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .day.has-photo span {
+        color: #fff;
+        text-shadow:
+          0 0 4px #000,
+          0 0 2px #000;
+      }
+      .day i {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1.5px solid var(--panel);
+      }
+      .day.sel {
+        outline: 3px solid var(--acc);
+        outline-offset: 1px;
+      }
+      .day.today span {
+        text-decoration: underline;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+        margin-top: 16px;
+      }
+      .card img {
+        width: 100%;
+        border-radius: 8px;
+        display: block;
+        margin-bottom: 12px;
+      }
+      .note {
+        white-space: pre-wrap;
+        margin: 8px 0 14px;
+      }
+      .muted {
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .stage {
+        position: relative;
+        background: #000;
+        border-radius: 10px;
+        overflow: hidden;
+        min-height: 260px;
+        display: grid;
+        place-items: center;
+      }
+      .stage img {
+        width: 100%;
+        max-height: 70vh;
+        object-fit: contain;
+        display: block;
+      }
+      .stamp {
+        position: absolute;
+        left: 12px;
+        bottom: 10px;
+        color: #fff;
+        font-size: 13px;
+        background: rgba(0, 0, 0, 0.55);
+        padding: 3px 9px;
+        border-radius: 6px;
+      }
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--acc);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 10px 16px;
+        border-radius: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .toast.on {
+        opacity: 1;
+      }
+      .cam {
+        position: fixed;
+        inset: 0;
+        background: #000;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+      }
+      .camBar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        padding: 10px;
+        width: 100%;
+      }
+      .chip {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        padding: 7px 13px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .chip[aria-pressed="true"] {
+        background: #fff;
+        color: #000;
+      }
+      .chip:disabled {
+        opacity: 0.35;
+      }
+      .viewfinder {
+        position: relative;
+        width: min(100vw, calc((100dvh - 210px) * 0.75));
+        aspect-ratio: 3/4;
+        overflow: hidden;
+        background: #111;
+      }
+      .viewfinder video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .viewfinder video.mirror {
+        transform: scaleX(-1);
+      }
+      .viewfinder svg,
+      .viewfinder .ghost {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .viewfinder svg {
+        filter: drop-shadow(0 0 1px #000);
+      }
+      .viewfinder svg * {
+        vector-effect: non-scaling-stroke;
+      }
+      .ghost {
+        object-fit: cover;
+        opacity: 0.35;
+      }
+      .shutter {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 4px solid #fff;
+        background: rgba(255, 255, 255, 0.25);
+        cursor: pointer;
+      }
+      .shutter:active {
+        background: #fff;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Daily log</h1>
+      <nav role="tablist">
+        <button role="tab" data-tab="today">Today</button>
+        <button role="tab" data-tab="cal">Calendar</button>
+        <button role="tab" data-tab="play">Timelapse</button>
+        <button role="tab" data-tab="backup">Backup</button>
+      </nav>
+
+      <section id="tab-today">
+        <label for="date" style="margin-top: 0">Date</label>
+        <input type="date" id="date" />
+        <label>Photo</label>
+        <div
+          class="drop"
+          id="drop"
+          tabindex="0"
+          role="button"
+          aria-label="Open the camera"
+        >
+          <span>Tap to open the camera</span>
+        </div>
+        <div class="row" style="margin-top: 10px">
+          <button class="btn alt" id="openCam">Open camera</button>
+          <button class="btn alt" id="pickPhoto">Choose a photo</button>
+          <button class="btn alt" id="flipPhoto">Flip photo</button>
+        </div>
+        <p class="muted" id="camHint" hidden>
+          The live camera (with guides and a mirrored preview) needs https or
+          localhost, so it&rsquo;s unavailable at this address. &ldquo;Choose a
+          photo&rdquo; still works, and &ldquo;Flip photo&rdquo; mirrors it.
+        </p>
+        <input type="file" id="file" accept="image/*" hidden />
+        <label>How are you feeling?</label>
+        <div class="moods" id="moods"></div>
+        <label for="note">Notes</label>
+        <textarea
+          id="note"
+          placeholder="Write as little or as much as you like"
+        ></textarea>
+        <div class="row" style="margin-top: 16px">
+          <button class="btn" id="save">Save entry</button>
+          <button class="btn alt" id="clearPhoto">Remove photo</button>
+        </div>
+        <p class="muted" id="saveHint"></p>
+      </section>
+
+      <section id="tab-cal" hidden>
+        <div class="cal-head">
+          <button class="btn alt" id="prev" aria-label="Previous month">
+            Prev
+          </button>
+          <h2 id="monthTitle" style="margin: 0"></h2>
+          <button class="btn alt" id="next" aria-label="Next month">
+            Next
+          </button>
+        </div>
+        <div class="grid" id="grid"></div>
+        <div id="detail"></div>
+      </section>
+
+      <section id="tab-play" hidden>
+        <div class="stage">
+          <img id="playImg" alt="" hidden /><span
+            id="playEmpty"
+            class="muted"
+            style="color: #aaa; padding: 20px"
+            >Add a few photos to see your timelapse.</span
+          >
+          <div class="stamp" id="stamp" hidden></div>
+        </div>
+        <input
+          type="range"
+          id="scrub"
+          min="0"
+          max="0"
+          value="0"
+          aria-label="Position"
+          style="margin-top: 12px"
+        />
+        <div class="row" style="margin-top: 8px">
+          <button class="btn" id="playBtn">Play</button>
+          <select id="speed" style="width: auto" aria-label="Speed">
+            <option value="500">Slow</option>
+            <option value="200" selected>Normal</option>
+            <option value="80">Fast</option>
+          </select>
+          <span class="muted" id="playCount"></span>
+        </div>
+      </section>
+
+      <section id="tab-backup" hidden>
+        <h2>Your data</h2>
+        <p id="stats" class="muted"></p>
+        <p>
+          Everything is stored in this browser on this device. Export a backup
+          regularly. The zip holds your photos as normal JPEG files plus an
+          <code>entries.json</code> file, so it&rsquo;s easy to upload to a
+          cloud service later.
+        </p>
+        <div class="row">
+          <button class="btn" id="export">Export backup (.zip)</button>
+          <button class="btn alt" id="importBtn">Import backup</button>
+          <input type="file" id="importFile" accept=".zip" hidden />
+        </div>
+        <p class="muted" id="persistNote"></p>
+      </section>
+    </main>
+    <div class="cam" id="cam" hidden role="dialog" aria-label="Camera">
+      <div class="camBar">
+        <button class="chip" id="gGrid" aria-pressed="false">Grid</button>
+        <button class="chip" id="gHead" aria-pressed="false">Head guide</button>
+        <button class="chip" id="gGhost" aria-pressed="false">
+          Last photo
+        </button>
+        <button class="chip" id="gMirror" aria-pressed="false">Mirror</button>
+      </div>
+      <div class="viewfinder">
+        <video id="vid" playsinline muted></video>
+        <img class="ghost" id="ghost" alt="" hidden />
+        <svg
+          viewBox="0 0 300 400"
+          fill="none"
+          stroke="#fff"
+          stroke-width="1.5"
+          aria-hidden="true"
+        >
+          <g id="svgGrid">
+            <path d="M100 0V400M200 0V400M0 133H300M0 267H300" opacity=".6" />
+          </g>
+          <g id="svgHead">
+            <ellipse cx="150" cy="160" rx="68" ry="88" />
+            <path d="M60 150H240" stroke-dasharray="6 6" opacity=".7" />
+            <path d="M150 0V400" opacity=".3" />
+            <path d="M35 400C40 330 95 292 150 292S260 330 265 400" />
+          </g>
+        </svg>
+      </div>
+      <div class="camBar">
+        <button class="chip" id="camClose">Cancel</button>
+        <button class="shutter" id="shutter" aria-label="Take photo"></button>
+        <button class="chip" id="camSwitch">Flip camera</button>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const MOODS = ["Rough", "Low", "Okay", "Good", "Great"];
+      let db,
+        entries = new Map(),
+        urls = new Map(),
+        pending,
+        mood = 0,
+        month = new Date(),
+        selected = null,
+        timer = null,
+        idx = 0,
+        reel = [];
+      const pad = (n) => String(n).padStart(2, "0");
+      const fmt = (d) =>
+        d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      const parse = (s) => {
+        const [a, b, c] = s.split("-").map(Number);
+        return new Date(a, b - 1, c);
+      };
+      const nice = (s) =>
+        parse(s).toLocaleDateString(undefined, {
+          weekday: "short",
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        });
+      const toast = (m) => {
+        const t = $("#toast");
+        t.textContent = m;
+        t.classList.add("on");
+        setTimeout(() => t.classList.remove("on"), 2200);
+      };
+
+      /* ---------- storage (IndexedDB) ---------- */
+      const openDB = () =>
+        new Promise((res, rej) => {
+          const r = indexedDB.open("daily-log", 1);
+          r.onupgradeneeded = () =>
+            r.result.createObjectStore("entries", { keyPath: "date" });
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        });
+      const tx = (mode, fn) =>
+        new Promise((res, rej) => {
+          const t = db.transaction("entries", mode);
+          const q = fn(t.objectStore("entries"));
+          t.oncomplete = () => res(q && q.result);
+          t.onerror = () => rej(t.error);
+        });
+      async function load() {
+        const all = await tx("readonly", (s) => s.getAll());
+        entries = new Map(all.map((e) => [e.date, e]));
+        urls.forEach((u) => URL.revokeObjectURL(u));
+        urls.clear();
+      }
+      const photoUrl = (e) => {
+        if (!e || !e.photo) return null;
+        if (!urls.has(e.date)) urls.set(e.date, URL.createObjectURL(e.photo));
+        return urls.get(e.date);
+      };
+
+      async function shrink(file) {
+        // ~1280px JPEG keeps each photo around 150-350 KB
+        const bmp = await createImageBitmap(file, {
+          imageOrientation: "from-image",
+        });
+        const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(bmp.width * sc);
+        c.height = Math.round(bmp.height * sc);
+        c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+        return new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
+      }
+
+      /* ---------- tabs ---------- */
+      function setTab(name) {
+        for (const b of document.querySelectorAll("nav button"))
+          b.setAttribute("aria-selected", b.dataset.tab === name);
+        for (const t of ["today", "cal", "play", "backup"])
+          $("#tab-" + t).hidden = t !== name;
+        if (name !== "play") stop();
+        if (name === "cal") renderCal();
+        if (name === "play") initPlay();
+        if (name === "backup") renderStats();
+      }
+      document
+        .querySelectorAll("nav button")
+        .forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+
+      /* ---------- today / edit ---------- */
+      const moodsEl = $("#moods");
+      MOODS.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.textContent = m;
+        b.dataset.v = i + 1;
+        b.onclick = () => {
+          mood = mood === i + 1 ? 0 : i + 1;
+          paintMoods();
+        };
+        moodsEl.append(b);
+      });
+      function paintMoods() {
+        [...moodsEl.children].forEach((b, i) => {
+          const on = mood === i + 1;
+          b.setAttribute("aria-pressed", on);
+          b.style.background = on ? `var(--m${i + 1})` : "";
+        });
+      }
+      function fillForm() {
+        const e = entries.get($("#date").value);
+        pending = undefined;
+        mood = e ? e.mood || 0 : 0;
+        $("#note").value = e ? e.note || "" : "";
+        paintMoods();
+        showPreview(e && e.photo ? photoUrl(e) : null);
+        $("#saveHint").textContent = e ? "Editing the entry for this day." : "";
+      }
+      function showPreview(u) {
+        const d = $("#drop");
+        d.innerHTML = "";
+        if (u) {
+          const i = new Image();
+          i.src = u;
+          i.alt = "Selected photo";
+          d.append(i);
+        } else {
+          const s = document.createElement("span");
+          s.textContent = "Tap to open the camera";
+          d.append(s);
+        }
+      }
+      /* ---------- live camera: mirrored preview, guides, 3:4 crop ---------- */
+      const hasCam = !!(
+        navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+      );
+      let stream = null,
+        facing = "user",
+        mirrorSave = localStorage.getItem("mirror") !== "0";
+      let guides = JSON.parse(
+        localStorage.getItem("guides") || '{"head":true}',
+      );
+      const vid = $("#vid");
+      function lastPhotoEntry() {
+        const d = $("#date").value;
+        return [...entries.values()]
+          .filter((e) => e.photo && e.date < d)
+          .sort((a, b) => b.date.localeCompare(a.date))[0];
+      }
+      function paintGuides() {
+        $("#svgGrid").style.display = guides.grid ? "" : "none";
+        $("#svgHead").style.display = guides.head ? "" : "none";
+        const last = lastPhotoEntry(),
+          g = $("#ghost");
+        if (guides.ghost && last) {
+          g.src = photoUrl(last);
+          g.hidden = false;
+        } else g.hidden = true;
+        $("#gGhost").disabled = !last;
+        $("#gGrid").setAttribute("aria-pressed", !!guides.grid);
+        $("#gHead").setAttribute("aria-pressed", !!guides.head);
+        $("#gGhost").setAttribute("aria-pressed", !!(guides.ghost && last));
+        $("#gMirror").setAttribute("aria-pressed", mirrorSave);
+        vid.classList.toggle("mirror", facing === "user" && mirrorSave);
+      }
+      for (const [id, k] of [
+        ["gGrid", "grid"],
+        ["gHead", "head"],
+        ["gGhost", "ghost"],
+      ])
+        $("#" + id).onclick = () => {
+          guides[k] = !guides[k];
+          localStorage.setItem("guides", JSON.stringify(guides));
+          paintGuides();
+        };
+      $("#gMirror").onclick = () => {
+        mirrorSave = !mirrorSave;
+        localStorage.setItem("mirror", mirrorSave ? "1" : "0");
+        paintGuides();
+      };
+      async function startStream() {
+        stopStream();
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: facing,
+              width: { ideal: 1440 },
+              height: { ideal: 1920 },
+            },
+            audio: false,
+          });
+          vid.srcObject = stream;
+          await vid.play();
+          paintGuides();
+        } catch {
+          toast("Camera blocked or unavailable");
+          closeCam();
+        }
+      }
+      function stopStream() {
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      function closeCam() {
+        stopStream();
+        $("#cam").hidden = true;
+      }
+      async function openCam() {
+        if (!hasCam) {
+          $("#camHint").hidden = false;
+          toast("Live camera needs https. Use Choose a photo.");
+          return;
+        }
+        $("#cam").hidden = false;
+        paintGuides();
+        await startStream();
+      }
+      async function snap() {
+        const vw = vid.videoWidth,
+          vh = vid.videoHeight;
+        if (!vw) return;
+        let cw = vw,
+          ch = (vw * 4) / 3;
+        if (ch > vh) {
+          ch = vh;
+          cw = (vh * 3) / 4;
+        } // centre-crop to 3:4 like the viewfinder
+        const sx = (vw - cw) / 2,
+          sy = (vh - ch) / 2,
+          sc = Math.min(1, 1280 / ch),
+          w = Math.round(cw * sc),
+          h = Math.round(ch * sc);
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const x = c.getContext("2d");
+        if (facing === "user" && mirrorSave) {
+          x.translate(w, 0);
+          x.scale(-1, 1);
+        } // saved photo matches what you saw
+        x.drawImage(vid, sx, sy, cw, ch, 0, 0, w, h);
+        pending = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+        showPreview(URL.createObjectURL(pending));
+        closeCam();
+      }
+      $("#shutter").onclick = snap;
+      $("#camClose").onclick = closeCam;
+      $("#camSwitch").onclick = () => {
+        facing = facing === "user" ? "environment" : "user";
+        startStream();
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !$("#cam").hidden) closeCam();
+      });
+      async function flipCurrent() {
+        const src =
+          pending !== undefined
+            ? pending
+            : (entries.get($("#date").value) || {}).photo;
+        if (!src) {
+          toast("Add a photo first");
+          return;
+        }
+        const bmp = await createImageBitmap(src),
+          c = document.createElement("canvas");
+        c.width = bmp.width;
+        c.height = bmp.height;
+        const x = c.getContext("2d");
+        x.translate(c.width, 0);
+        x.scale(-1, 1);
+        x.drawImage(bmp, 0, 0);
+        pending = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+        showPreview(URL.createObjectURL(pending));
+      }
+      $("#drop").onclick = openCam;
+      $("#openCam").onclick = openCam;
+      $("#pickPhoto").onclick = () => $("#file").click();
+      $("#flipPhoto").onclick = flipCurrent;
+      $("#drop").onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCam();
+        }
+      };
+      $("#file").onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        try {
+          pending = await shrink(f);
+          showPreview(URL.createObjectURL(pending));
+        } catch {
+          toast("Could not read that image");
+        }
+        e.target.value = "";
+      };
+      $("#clearPhoto").onclick = () => {
+        pending = null;
+        showPreview(null);
+      };
+      $("#date").onchange = fillForm;
+      $("#save").onclick = async () => {
+        const date = $("#date").value,
+          ex = entries.get(date),
+          note = $("#note").value.trim();
+        const photo = pending !== undefined ? pending : ex ? ex.photo : null;
+        if (!photo && !note && !mood) {
+          toast("Add a photo, note, or mood first");
+          return;
+        }
+        await tx("readwrite", (s) =>
+          s.put({ date, mood, note, photo, updated: Date.now() }),
+        );
+        await load();
+        fillForm();
+        toast("Saved");
+        if (navigator.storage && navigator.storage.persist)
+          navigator.storage.persist();
+      };
+
+      /* ---------- calendar ---------- */
+      function renderCal() {
+        const y = month.getFullYear(),
+          m = month.getMonth(),
+          first = new Date(y, m, 1),
+          g = $("#grid");
+        $("#monthTitle").textContent = first.toLocaleDateString(undefined, {
+          month: "long",
+          year: "numeric",
+        });
+        g.innerHTML = "";
+        ["S", "M", "T", "W", "T", "F", "S"].forEach((d) => {
+          const x = document.createElement("div");
+          x.className = "dow";
+          x.textContent = d;
+          g.append(x);
+        });
+        for (let i = 0; i < first.getDay(); i++)
+          g.append(document.createElement("div"));
+        const n = new Date(y, m + 1, 0).getDate(),
+          t = fmt(new Date());
+        for (let d = 1; d <= n; d++) {
+          const ds = y + "-" + pad(m + 1) + "-" + pad(d),
+            e = entries.get(ds),
+            b = document.createElement("button");
+          b.className =
+            "day" +
+            (e ? "" : " empty") +
+            (ds === selected ? " sel" : "") +
+            (ds === t ? " today" : "");
+          b.setAttribute("aria-label", nice(ds) + (e ? ", has entry" : ""));
+          const u = photoUrl(e);
+          if (u) {
+            b.style.backgroundImage = `url(${u})`;
+            b.classList.add("has-photo");
+          }
+          b.innerHTML = `<span>${d}</span>`;
+          if (e && e.mood) {
+            const i = document.createElement("i");
+            i.style.background = `var(--m${e.mood})`;
+            b.append(i);
+          }
+          b.onclick = () => {
+            selected = ds;
+            renderCal();
+          };
+          g.append(b);
+        }
+        renderDetail();
+      }
+      function renderDetail() {
+        const box = $("#detail");
+        box.innerHTML = "";
+        if (!selected) return;
+        const e = entries.get(selected),
+          c = document.createElement("div");
+        c.className = "card";
+        const h = document.createElement("h2");
+        h.textContent = nice(selected);
+        c.append(h);
+        if (!e) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "Nothing logged this day.";
+          c.append(p);
+        } else {
+          const u = photoUrl(e);
+          if (u) {
+            const i = new Image();
+            i.src = u;
+            i.alt = "Photo from " + nice(selected);
+            c.append(i);
+          }
+          if (e.mood) {
+            const p = document.createElement("p");
+            p.style.margin = "0";
+            p.innerHTML = `<b>Feeling:</b> `;
+            p.append(MOODS[e.mood - 1]);
+            c.append(p);
+          }
+          if (e.note) {
+            const p = document.createElement("p");
+            p.className = "note";
+            p.textContent = e.note;
+            c.append(p);
+          }
+        }
+        const r = document.createElement("div");
+        r.className = "row";
+        const ed = document.createElement("button");
+        ed.className = "btn alt";
+        ed.textContent = e ? "Edit" : "Add entry";
+        ed.onclick = () => {
+          $("#date").value = selected;
+          fillForm();
+          setTab("today");
+        };
+        r.append(ed);
+        if (e) {
+          const del = document.createElement("button");
+          del.className = "btn danger";
+          del.textContent = "Delete";
+          del.onclick = async () => {
+            if (!confirm("Delete this entry? This can’t be undone.")) return;
+            await tx("readwrite", (s) => s.delete(selected));
+            await load();
+            renderCal();
+            toast("Deleted");
+          };
+          r.append(del);
+        }
+        c.append(r);
+        box.append(c);
+      }
+      $("#prev").onclick = () => {
+        month = new Date(month.getFullYear(), month.getMonth() - 1, 1);
+        renderCal();
+      };
+      $("#next").onclick = () => {
+        month = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+        renderCal();
+      };
+
+      /* ---------- timelapse ---------- */
+      function initPlay() {
+        reel = [...entries.values()]
+          .filter((e) => e.photo)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const has = reel.length > 0;
+        $("#playImg").hidden = !has;
+        $("#stamp").hidden = !has;
+        $("#playEmpty").hidden = has;
+        $("#scrub").max = Math.max(0, reel.length - 1);
+        idx = 0;
+        $("#playCount").textContent = has ? reel.length + " photos" : "";
+        if (has) show(0);
+      }
+      function show(i) {
+        idx = i;
+        const e = reel[i];
+        $("#playImg").src = photoUrl(e);
+        $("#playImg").alt = "Photo from " + nice(e.date);
+        $("#stamp").textContent = nice(e.date);
+        $("#scrub").value = i;
+      }
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+        $("#playBtn").textContent = "Play";
+      }
+      function start() {
+        if (!reel.length) return;
+        if (idx >= reel.length - 1) show(0);
+        $("#playBtn").textContent = "Pause";
+        timer = setInterval(() => {
+          if (idx >= reel.length - 1) {
+            stop();
+            return;
+          }
+          show(idx + 1);
+        }, +$("#speed").value);
+      }
+      $("#playBtn").onclick = () => (timer ? stop() : start());
+      $("#speed").onchange = () => {
+        if (timer) {
+          stop();
+          start();
+        }
+      };
+      $("#scrub").oninput = (e) => show(+e.target.value);
+
+      /* ---------- backup: zip export / import ---------- */
+      const CRC = (() => {
+        const t = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++)
+            c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          t[n] = c >>> 0;
+        }
+        return t;
+      })();
+      const crc32 = (b) => {
+        let c = -1;
+        for (let i = 0; i < b.length; i++)
+          c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8);
+        return (c ^ -1) >>> 0;
+      };
+      function makeZip(files) {
+        const enc = new TextEncoder(),
+          parts = [],
+          cd = [];
+        let off = 0;
+        const dt = new Date();
+        const time =
+            (dt.getHours() << 11) |
+            (dt.getMinutes() << 5) |
+            (dt.getSeconds() >> 1),
+          date =
+            ((dt.getFullYear() - 1980) << 9) |
+            ((dt.getMonth() + 1) << 5) |
+            dt.getDate();
+        for (const f of files) {
+          const n = enc.encode(f.name),
+            c = crc32(f.data),
+            L = f.data.length,
+            h = new DataView(new ArrayBuffer(30));
+          h.setUint32(0, 0x04034b50, true);
+          h.setUint16(4, 20, true);
+          h.setUint16(6, 0x800, true);
+          h.setUint16(10, time, true);
+          h.setUint16(12, date, true);
+          h.setUint32(14, c, true);
+          h.setUint32(18, L, true);
+          h.setUint32(22, L, true);
+          h.setUint16(26, n.length, true);
+          parts.push(h.buffer, n, f.data);
+          const d = new DataView(new ArrayBuffer(46));
+          d.setUint32(0, 0x02014b50, true);
+          d.setUint16(4, 20, true);
+          d.setUint16(6, 20, true);
+          d.setUint16(8, 0x800, true);
+          d.setUint16(12, time, true);
+          d.setUint16(14, date, true);
+          d.setUint32(16, c, true);
+          d.setUint32(20, L, true);
+          d.setUint32(24, L, true);
+          d.setUint16(28, n.length, true);
+          d.setUint32(42, off, true);
+          cd.push(d.buffer, n);
+          off += 30 + n.length + L;
+        }
+        const size = cd.reduce((a, p) => a + p.byteLength, 0),
+          e = new DataView(new ArrayBuffer(22));
+        e.setUint32(0, 0x06054b50, true);
+        e.setUint16(8, files.length, true);
+        e.setUint16(10, files.length, true);
+        e.setUint32(12, size, true);
+        e.setUint32(16, off, true);
+        return new Blob([...parts, ...cd, e.buffer], {
+          type: "application/zip",
+        });
+      }
+      function readZip(buf) {
+        // reads uncompressed zips like the ones this app writes
+        const v = new DataView(buf),
+          u = new Uint8Array(buf),
+          dec = new TextDecoder(),
+          out = {};
+        let p = 0;
+        while (
+          p + 30 <= buf.byteLength &&
+          v.getUint32(p, true) === 0x04034b50
+        ) {
+          const m = v.getUint16(p + 8, true),
+            cs = v.getUint32(p + 18, true),
+            nl = v.getUint16(p + 26, true),
+            xl = v.getUint16(p + 28, true);
+          if (m !== 0)
+            throw new Error(
+              "Unsupported zip. Use a backup exported from this app.",
+            );
+          const name = dec.decode(u.subarray(p + 30, p + 30 + nl)),
+            s = p + 30 + nl + xl;
+          out[name] = u.slice(s, s + cs);
+          p = s + cs;
+        }
+        return out;
+      }
+      $("#export").onclick = async () => {
+        if (!entries.size) {
+          toast("Nothing to export yet");
+          return;
+        }
+        const files = [],
+          meta = [];
+        for (const e of [...entries.values()].sort((a, b) =>
+          a.date.localeCompare(b.date),
+        )) {
+          const pf = e.photo ? `photos/${e.date}.jpg` : null;
+          if (pf)
+            files.push({
+              name: pf,
+              data: new Uint8Array(await e.photo.arrayBuffer()),
+            });
+          meta.push({
+            date: e.date,
+            mood: e.mood || null,
+            note: e.note || "",
+            photo: pf,
+            updated: e.updated,
+          });
+        }
+        files.unshift({
+          name: "entries.json",
+          data: new TextEncoder().encode(
+            JSON.stringify(
+              { app: "daily-log", version: 1, entries: meta },
+              null,
+              2,
+            ),
+          ),
+        });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(makeZip(files));
+        a.download = "daily-log-backup-" + fmt(new Date()) + ".zip";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        toast("Backup downloaded");
+      };
+      $("#importBtn").onclick = () => $("#importFile").click();
+      $("#importFile").onchange = async (ev) => {
+        const f = ev.target.files[0];
+        if (!f) return;
+        try {
+          const z = readZip(await f.arrayBuffer()),
+            meta = JSON.parse(new TextDecoder().decode(z["entries.json"]));
+          let added = 0,
+            skipped = 0;
+          for (const m of meta.entries) {
+            const ex = entries.get(m.date);
+            if (ex && (ex.updated || 0) >= (m.updated || 0)) {
+              skipped++;
+              continue;
+            }
+            const photo =
+              m.photo && z[m.photo]
+                ? new Blob([z[m.photo]], { type: "image/jpeg" })
+                : null;
+            await tx("readwrite", (s) =>
+              s.put({
+                date: m.date,
+                mood: m.mood || 0,
+                note: m.note || "",
+                photo,
+                updated: m.updated || Date.now(),
+              }),
+            );
+            added++;
+          }
+          await load();
+          renderStats();
+          toast(`Imported ${added}, skipped ${skipped} already up to date`);
+        } catch (err) {
+          toast(err.message || "Could not read that backup");
+        }
+        ev.target.value = "";
+      };
+      async function renderStats() {
+        let bytes = 0,
+          photos = 0;
+        entries.forEach((e) => {
+          if (e.photo) {
+            bytes += e.photo.size;
+            photos++;
+          }
+        });
+        let s = `${entries.size} entries, ${photos} photos, about ${(bytes / 1048576).toFixed(1)} MB.`;
+        if (navigator.storage && navigator.storage.estimate) {
+          const q = await navigator.storage.estimate();
+          if (q.quota)
+            s += ` Browser allows roughly ${(q.quota / 1073741824).toFixed(1)} GB.`;
+        }
+        $("#stats").textContent = s;
+        if (navigator.storage && navigator.storage.persisted) {
+          const p = await navigator.storage.persisted();
+          $("#persistNote").textContent = p
+            ? "Storage is marked persistent, so the browser won’t clear it automatically."
+            : "The browser may clear this data if your device runs low on space. Export backups to be safe.";
+        }
+      }
+
+      /* ---------- start ---------- */
+      (async () => {
+        db = await openDB();
+        await load();
+        $("#date").value = fmt(new Date());
+        $("#date").max = fmt(new Date());
+        fillForm();
+        setTab("today");
+        if (!hasCam) $("#camHint").hidden = false;
+      })();
+    </script>
+  </body>
+</html>
