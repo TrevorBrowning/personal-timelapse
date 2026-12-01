@@ -1,0 +1,107 @@
+name: Build iOS app (unsigned IPA)
+
+on:
+  workflow_dispatch:
+
+env:
+  APP_NAME: Daily log
+  BUNDLE_ID: com.dailylog.personal
+  WEB_DIR: .          # folder that contains index.html (change if yours is in a subfolder, e.g. docs)
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Use the newest installed Xcode
+        shell: bash
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XC" ]; then sudo xcode-select -s "$XC/Contents/Developer"; fi
+          xcodebuild -version
+
+      - name: Collect web files
+        shell: bash
+        run: |
+          test -f "$WEB_DIR/index.html" || { echo "index.html not found in WEB_DIR=$WEB_DIR"; exit 1; }
+          mkdir -p ioswrap/www
+          cp "$WEB_DIR/index.html" ioswrap/www/
+          cp "$WEB_DIR/icon.svg" ioswrap/www/ 2>/dev/null || true
+          cp "$WEB_DIR/manifest.webmanifest" ioswrap/www/ 2>/dev/null || true
+
+      - name: Create the Capacitor iOS project
+        shell: bash
+        working-directory: ioswrap
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@8 @capacitor/cli@8 @capacitor/ios@8 @capacitor/filesystem@8 @capacitor/share@8
+          printf '{"appId":"%s","appName":"%s","webDir":"www"}' "$BUNDLE_ID" "$APP_NAME" > capacitor.config.json
+          npx cap add ios --packagemanager SPM
+          npx cap sync ios
+
+      - name: Camera, microphone and photo permissions
+        shell: bash
+        working-directory: ioswrap
+        run: |
+          PL=ios/App/App/Info.plist
+          add() { /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PL" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :$1 $2" "$PL"; }
+          add NSCameraUsageDescription "Daily log uses the camera for your daily photo and short video clips."
+          add NSMicrophoneUsageDescription "Daily log uses the microphone for voice notes and video clips."
+          add NSPhotoLibraryUsageDescription "Daily log lets you pick photos from your library."
+
+      - name: App icon
+        shell: bash
+        working-directory: ioswrap
+        run: |
+          python3 -m venv v && ./v/bin/pip install -q pillow
+          ./v/bin/python - <<'PY'
+          from PIL import Image, ImageDraw
+          S = 1024
+          im = Image.new("RGB", (S, S), "#0d0e11")
+          d = ImageDraw.Draw(im)
+          d.ellipse((264, 264, 760, 760), outline="#2f6bff", width=72)
+          d.ellipse((432, 432, 592, 592), fill="#2f6bff")
+          im.save("icon-1024.png")
+          PY
+          ICON=ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          if [ -f "$ICON" ]; then cp icon-1024.png "$ICON"; else echo "Icon slot not found; keeping default icon"; fi
+
+      - name: Build (unsigned)
+        shell: bash
+        working-directory: ioswrap
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$PWD/build/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee xcodebuild.log | tail -n 40
+
+      - name: Package the .ipa
+        shell: bash
+        working-directory: ioswrap
+        run: |
+          mkdir -p Payload
+          cp -R build/App.xcarchive/Products/Applications/*.app Payload/
+          zip -qry Daily-log.ipa Payload
+          ls -lh Daily-log.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daily-log-ipa
+          path: ioswrap/Daily-log.ipa
+          retention-days: 14
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: ioswrap/xcodebuild.log
