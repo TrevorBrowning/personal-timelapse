@@ -348,8 +348,11 @@
         object-fit: cover;
         display: block;
       }
+      .viewfinder video {
+        transform: scale(var(--z, 1));
+      }
       .viewfinder video.mirror {
-        transform: scaleX(-1);
+        transform: scaleX(-1) scale(var(--z, 1));
       }
       .viewfinder svg,
       .viewfinder .ghost {
@@ -380,6 +383,111 @@
       .shutter:active {
         background: #fff;
       }
+      .zoomWrap {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: 10px;
+      }
+      .zoomWrap input {
+        width: 100%;
+        accent-color: #fff;
+      }
+      .count {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        font:
+          700 120px Georgia,
+          serif;
+        color: #fff;
+        text-shadow: 0 0 12px #000;
+        pointer-events: none;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .stat b {
+        display: block;
+        font:
+          600 28px/1.1 Georgia,
+          serif;
+      }
+      .stat span {
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .pair img {
+        width: 100%;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+      }
+      .bar {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--acc);
+      }
+      .mrow {
+        display: grid;
+        grid-template-columns: 70px 1fr 64px;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      .res {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-top: 6px;
+        cursor: pointer;
+      }
+      :root[data-theme="dark"] {
+        --bg: #10181f;
+        --panel: #18232c;
+        --ink: #e6edf1;
+        --mute: #93a3b0;
+        --line: #2a3a46;
+        --acc: #5fb7bf;
+        --acc-ink: #0b1418;
+        color-scheme: dark;
+      }
+      :root[data-theme="light"] {
+        --bg: #e8edf0;
+        --panel: #f6f8f9;
+        --ink: #17222d;
+        --mute: #5d6b78;
+        --line: #c9d3da;
+        --acc: #1f6f78;
+        --acc-ink: #fff;
+        color-scheme: light;
+      }
       [hidden] {
         display: none !important;
       }
@@ -397,10 +505,13 @@
         <button role="tab" data-tab="today">Today</button>
         <button role="tab" data-tab="cal">Calendar</button>
         <button role="tab" data-tab="play">Timelapse</button>
+        <button role="tab" data-tab="stats">Stats</button>
         <button role="tab" data-tab="backup">Backup</button>
+        <button role="tab" data-tab="settings">Settings</button>
       </nav>
 
       <section id="tab-today">
+        <div class="card" id="banner" hidden style="margin: 0 0 16px"></div>
         <label for="date" style="margin-top: 0">Date</label>
         <input type="date" id="date" />
         <label>Photo</label>
@@ -439,6 +550,21 @@
       </section>
 
       <section id="tab-cal" hidden>
+        <input
+          type="search"
+          id="search"
+          placeholder="Search your notes"
+          aria-label="Search notes"
+          style="
+            width: 100%;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+          "
+        />
+        <div id="results"></div>
         <div class="cal-head">
           <button class="btn alt" id="prev" aria-label="Previous month">
             Prev
@@ -478,6 +604,22 @@
             <option value="200" selected>Normal</option>
             <option value="80">Fast</option>
           </select>
+          <select id="range" style="width: auto" aria-label="Range">
+            <option value="0">All time</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="365">Last year</option>
+          </select>
+          <label
+            style="
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin: 0;
+              font-weight: 400;
+            "
+            ><input type="checkbox" id="loop" /> Loop</label
+          >
           <span class="muted" id="playCount"></span>
         </div>
       </section>
@@ -498,6 +640,24 @@
         </div>
         <p class="muted" id="persistNote"></p>
       </section>
+      <section id="tab-stats" hidden><div id="statsBody"></div></section>
+      <section id="tab-settings" hidden>
+        <h2>Appearance</h2>
+        <label for="theme" style="margin-top: 0">Theme</label>
+        <select id="theme">
+          <option value="system">Match my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+        <h2 style="margin-top: 28px">Storage used by photos</h2>
+        <div id="storeBody"></div>
+        <h2 style="margin-top: 28px">Clear all data</h2>
+        <p class="muted">
+          Permanently deletes every entry and photo from this browser. Export a
+          backup first.
+        </p>
+        <button class="btn danger" id="wipe">Clear all data</button>
+      </section>
     </main>
     <div class="cam" id="cam" hidden role="dialog" aria-label="Camera">
       <div class="camBar">
@@ -507,10 +667,23 @@
           Last photo
         </button>
         <button class="chip" id="gMirror" aria-pressed="false">Mirror</button>
+        <button class="chip" id="gTimer">Timer: off</button>
       </div>
       <div class="viewfinder">
         <video id="vid" playsinline muted></video>
         <img class="ghost" id="ghost" alt="" hidden />
+        <div class="count" id="count" hidden></div>
+        <div class="zoomWrap">
+          <input
+            type="range"
+            id="zoom"
+            min="1"
+            max="3"
+            step="0.1"
+            value="1"
+            aria-label="Zoom"
+          />
+        </div>
         <svg
           viewBox="0 0 300 400"
           fill="none"
@@ -616,12 +789,15 @@
       function setTab(name) {
         for (const b of document.querySelectorAll("nav button"))
           b.setAttribute("aria-selected", b.dataset.tab === name);
-        for (const t of ["today", "cal", "play", "backup"])
+        for (const t of ["today", "cal", "play", "stats", "backup", "settings"])
           $("#tab-" + t).hidden = t !== name;
         if (name !== "play") stop();
         if (name === "cal") renderCal();
         if (name === "play") initPlay();
         if (name === "backup") renderStats();
+        if (name === "stats") renderStatsTab();
+        if (name === "settings") renderSettings();
+        if (name === "today") renderBanner();
       }
       document
         .querySelectorAll("nav button")
@@ -654,6 +830,7 @@
         paintMoods();
         showPreview(e && e.photo ? photoUrl(e) : null);
         $("#saveHint").textContent = e ? "Editing the entry for this day." : "";
+        renderBanner();
       }
       function showPreview(u) {
         const d = $("#drop");
@@ -750,6 +927,9 @@
           toast("Live camera needs https. Use Choose a photo.");
           return;
         }
+        zoom = 1;
+        $("#zoom").value = 1;
+        document.querySelector(".viewfinder").style.setProperty("--z", 1);
         $("#cam").hidden = false;
         paintGuides();
         await startStream();
@@ -763,7 +943,9 @@
         if (ch > vh) {
           ch = vh;
           cw = (vh * 3) / 4;
-        } // centre-crop to 3:4 like the viewfinder
+        }
+        cw /= zoom;
+        ch /= zoom; // centre-crop to 3:4 like the viewfinder
         const sx = (vw - cw) / 2,
           sy = (vh - ch) / 2,
           sc = Math.min(1, 1280 / ch),
@@ -782,7 +964,38 @@
         showPreview(URL.createObjectURL(pending));
         closeCam();
       }
-      $("#shutter").onclick = snap;
+      let zoom = 1,
+        timerSec = 0,
+        counting = false;
+      $("#zoom").oninput = (e) => {
+        zoom = +e.target.value;
+        document.querySelector(".viewfinder").style.setProperty("--z", zoom);
+      };
+      $("#gTimer").onclick = () => {
+        timerSec = timerSec === 0 ? 3 : timerSec === 3 ? 10 : 0;
+        $("#gTimer").textContent =
+          "Timer: " + (timerSec ? timerSec + "s" : "off");
+      };
+      $("#shutter").onclick = async () => {
+        if (counting) return;
+        if (timerSec) {
+          counting = true;
+          const c = $("#count");
+          for (let i = timerSec; i > 0; i--) {
+            c.textContent = i;
+            c.hidden = false;
+            await new Promise((r) => setTimeout(r, 1000));
+            if ($("#cam").hidden) {
+              c.hidden = true;
+              counting = false;
+              return;
+            }
+          }
+          c.hidden = true;
+          counting = false;
+        }
+        snap();
+      };
       $("#camClose").onclick = closeCam;
       $("#camSwitch").onclick = () => {
         facing = facing === "user" ? "environment" : "user";
@@ -981,8 +1194,10 @@
 
       /* ---------- timelapse ---------- */
       function initPlay() {
+        const days = +$("#range").value,
+          cut = days ? fmt(new Date(Date.now() - days * 864e5)) : "";
         reel = [...entries.values()]
-          .filter((e) => e.photo)
+          .filter((e) => e.photo && e.date >= cut)
           .sort((a, b) => a.date.localeCompare(b.date));
         const has = reel.length > 0;
         $("#playImg").hidden = !has;
@@ -1012,7 +1227,9 @@
         $("#playBtn").textContent = "Pause";
         timer = setInterval(() => {
           if (idx >= reel.length - 1) {
-            stop();
+            if ($("#loop").checked) {
+              show(0);
+            } else stop();
             return;
           }
           show(idx + 1);
@@ -1024,6 +1241,10 @@
           stop();
           start();
         }
+      };
+      $("#range").onchange = () => {
+        stop();
+        initPlay();
       };
       $("#scrub").oninput = (e) => show(+e.target.value);
 
@@ -1227,6 +1448,212 @@
             : "The browser may clear this data if your device runs low on space. Export backups to be safe.";
         }
       }
+
+      /* ---------- stats, streaks, search, settings, theme ---------- */
+      const dn = (s) => {
+        const [a, b, c] = s.split("-").map(Number);
+        return Date.UTC(a, b - 1, c) / 864e5;
+      };
+      const key = (t) => {
+        const d = new Date(t * 864e5);
+        return (
+          d.getUTCFullYear() +
+          "-" +
+          pad(d.getUTCMonth() + 1) +
+          "-" +
+          pad(d.getUTCDate())
+        );
+      };
+      function streaks() {
+        const ds = [...entries.keys()].sort();
+        let longest = 0,
+          run = 0,
+          prev = null;
+        for (const d of ds) {
+          const n = dn(d);
+          run = prev !== null && n - prev === 1 ? run + 1 : 1;
+          prev = n;
+          longest = Math.max(longest, run);
+        }
+        let t = dn(fmt(new Date())),
+          cur = 0;
+        if (!entries.has(key(t))) t--;
+        while (entries.has(key(t))) {
+          cur++;
+          t--;
+        }
+        return { cur, longest };
+      }
+      function renderBanner() {
+        const b = $("#banner"),
+          t = fmt(new Date());
+        if (entries.has(t) || $("#date").value !== t) {
+          b.hidden = true;
+          return;
+        }
+        const { cur } = streaks();
+        b.textContent = cur
+          ? `You haven’t logged today yet. Log now to keep your ${cur}-day streak.`
+          : "You haven’t logged today yet.";
+        b.hidden = false;
+      }
+      function renderStatsTab() {
+        const b = $("#statsBody");
+        if (!entries.size) {
+          b.innerHTML =
+            '<p class="muted">Log your first entry to see stats.</p>';
+          return;
+        }
+        const ds = [...entries.keys()].sort(),
+          first = ds[0],
+          T = dn(fmt(new Date())),
+          span = T - dn(first) + 1,
+          { cur, longest } = streaks();
+        const moods = [...entries.values()].map((e) => e.mood).filter(Boolean),
+          avg = moods.length
+            ? (moods.reduce((a, c) => a + c, 0) / moods.length).toFixed(1)
+            : "–";
+        const card = (n, l) =>
+            `<div class="stat"><b>${n}</b><span>${l}</span></div>`,
+          dd = (n) => n + (n === 1 ? " day" : " days");
+        let h =
+          '<div class="stats">' +
+          card(dd(cur), "Current streak") +
+          card(dd(longest), "Longest streak") +
+          card(span - ds.length, "Days missed since " + nice(first)) +
+          card(
+            Math.round((ds.length / span) * 100) + "%",
+            "Days logged (" + ds.length + " of " + span + ")",
+          ) +
+          card(avg + " / 5", "Average mood") +
+          card(ds.length, "Total entries") +
+          "</div>";
+        const N = 60,
+          pts = [];
+        for (let i = 0; i < N; i++) {
+          const e = entries.get(key(T - (N - 1) + i));
+          if (e && e.mood) pts.push([i, e.mood]);
+        }
+        const X = (i) => 10 + i * (580 / (N - 1)),
+          Y = (m) => 110 - (m - 1) * 25;
+        h +=
+          '<h2 style="margin-top:24px">Mood, last 60 days</h2><div class="card" style="margin:0"><svg viewBox="0 0 600 120" width="100%" role="img" aria-label="Mood chart">' +
+          [1, 3, 5]
+            .map(
+              (m) =>
+                `<line x1="0" x2="600" y1="${Y(m)}" y2="${Y(m)}" stroke="var(--line)"/>`,
+            )
+            .join("") +
+          `<polyline fill="none" stroke="var(--mute)" stroke-width="1.5" points="${pts.map((p) => X(p[0]) + "," + Y(p[1])).join(" ")}"/>` +
+          pts
+            .map(
+              (p) =>
+                `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="var(--m${p[1]})"/>`,
+            )
+            .join("") +
+          '</svg><div class="muted">Top is Great, bottom is Rough. Gaps are days without a mood.</div></div>';
+        const ph = ds.filter((d) => entries.get(d).photo);
+        if (ph.length > 1) {
+          const f = ph[0],
+            l = ph[ph.length - 1],
+            fig = (d, a) =>
+              `<figure style="margin:0"><img src="${photoUrl(entries.get(d))}" alt="${a}"><figcaption class="muted">${nice(d)}</figcaption></figure>`;
+          h +=
+            '<h2 style="margin-top:24px">First and latest</h2><div class="pair">' +
+            fig(f, "First photo") +
+            fig(l, "Latest photo") +
+            "</div>";
+        }
+        b.innerHTML = h;
+      }
+      function renderSettings() {
+        $("#theme").value = localStorage.getItem("theme") || "system";
+        const ph = [...entries.values()].filter((e) => e.photo),
+          tot = ph.reduce((a, e) => a + e.photo.size, 0),
+          mb = (x) => (x / 1048576).toFixed(1) + " MB",
+          by = {};
+        ph.forEach((e) => {
+          const k = e.date.slice(0, 7);
+          by[k] = (by[k] || 0) + e.photo.size;
+        });
+        const big = [...ph].sort((a, b) => b.photo.size - a.photo.size)[0],
+          max = Math.max(1, ...Object.values(by));
+        let h = ph.length
+          ? `<p>${ph.length} photos, ${mb(tot)} total, ${Math.round(tot / ph.length / 1024)} KB average. Largest: ${nice(big.date)} (${Math.round(big.photo.size / 1024)} KB).</p>`
+          : '<p class="muted">No photos stored yet.</p>';
+        h += Object.keys(by)
+          .sort()
+          .reverse()
+          .map(
+            (k) =>
+              `<div class="mrow"><span>${k}</span><div class="bar"><i style="width:${(by[k] / max) * 100}%"></i></div><span>${mb(by[k])}</span></div>`,
+          )
+          .join("");
+        $("#storeBody").innerHTML = h;
+        if (navigator.storage && navigator.storage.estimate)
+          navigator.storage.estimate().then((q) => {
+            if (q.quota)
+              $("#storeBody").insertAdjacentHTML(
+                "afterbegin",
+                `<p class="muted">This site uses ${mb(q.usage || 0)} of roughly ${(q.quota / 1073741824).toFixed(1)} GB the browser allows.</p>`,
+              );
+          });
+      }
+      function applyTheme() {
+        const t = localStorage.getItem("theme") || "system";
+        if (t === "system")
+          document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.dataset.theme = t;
+      }
+      $("#theme").onchange = (e) => {
+        localStorage.setItem("theme", e.target.value);
+        applyTheme();
+      };
+      applyTheme();
+      $("#wipe").onclick = async () => {
+        if (
+          prompt(
+            "This permanently deletes ALL entries and photos on this device. Export a backup first if you might want them.\n\nType DELETE to confirm.",
+          ) !== "DELETE"
+        )
+          return;
+        await tx("readwrite", (s) => s.clear());
+        await load();
+        selected = null;
+        pending = undefined;
+        fillForm();
+        renderSettings();
+        toast("All data cleared");
+      };
+      $("#search").oninput = (e) => {
+        const q = e.target.value.trim().toLowerCase(),
+          box = $("#results");
+        box.innerHTML = "";
+        if (!q) return;
+        const hits = [...entries.values()]
+          .filter((x) => (x.note || "").toLowerCase().includes(q))
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 30);
+        if (!hits.length) {
+          box.innerHTML = '<p class="muted">No notes match.</p>';
+          return;
+        }
+        hits.forEach((x) => {
+          const b = document.createElement("button"),
+            i = x.note.toLowerCase().indexOf(q);
+          b.className = "res";
+          b.textContent =
+            nice(x.date) + ": " + x.note.slice(Math.max(0, i - 30), i + 60);
+          b.onclick = () => {
+            selected = x.date;
+            month = parse(x.date);
+            $("#search").value = "";
+            box.innerHTML = "";
+            renderCal();
+          };
+          box.append(b);
+        });
+      };
 
       /* ---------- start ---------- */
       (async () => {
