@@ -4,88 +4,135 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Daily log</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#0d0e11" />
     <style>
       :root {
-        --bg: #e8edf0;
-        --panel: #f6f8f9;
-        --ink: #17222d;
-        --mute: #5d6b78;
-        --line: #c9d3da;
-        --acc: #1f6f78;
+        --bg: #f3f4f6;
+        --panel: #fff;
+        --ink: #101318;
+        --mute: #667085;
+        --line: #e3e5ea;
+        --tint: rgba(16, 19, 24, 0.06);
+        --acc: #2f6bff;
         --acc-ink: #fff;
-        --m1: #b5524a;
-        --m2: #c98a4b;
-        --m3: #9a9a78;
-        --m4: #5f9c8a;
-        --m5: #2f7a9c;
+        --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --m1: #c2554d;
+        --m2: #d08a45;
+        --m3: #a3a37e;
+        --m4: #4f9a85;
+        --m5: #2f78a8;
         color-scheme: light;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #10181f;
-          --panel: #18232c;
-          --ink: #e6edf1;
-          --mute: #93a3b0;
-          --line: #2a3a46;
-          --acc: #5fb7bf;
-          --acc-ink: #0b1418;
+          --bg: #0d0e11;
+          --panel: #17181d;
+          --ink: #eef0f3;
+          --mute: #9097a3;
+          --line: #262930;
+          --tint: rgba(255, 255, 255, 0.08);
           color-scheme: dark;
         }
       }
+      :root[data-theme="dark"] {
+        --bg: #0d0e11;
+        --panel: #17181d;
+        --ink: #eef0f3;
+        --mute: #9097a3;
+        --line: #262930;
+        --tint: rgba(255, 255, 255, 0.08);
+        color-scheme: dark;
+      }
+      :root[data-theme="light"] {
+        --bg: #f3f4f6;
+        --panel: #fff;
+        --ink: #101318;
+        --mute: #667085;
+        --line: #e3e5ea;
+        --tint: rgba(16, 19, 24, 0.06);
+        color-scheme: light;
+      }
       * {
         box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
       }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--ink);
-        font:
-          16px/1.5 system-ui,
-          -apple-system,
-          "Segoe UI",
-          sans-serif;
+        font: 16px/1.45 var(--font);
+        -webkit-font-smoothing: antialiased;
+      }
+      body.blur main,
+      body.blur nav {
+        filter: blur(30px);
       }
       main {
-        max-width: 720px;
+        max-width: 560px;
         margin: 0 auto;
-        padding: 20px 16px 60px;
+        padding: 0 16px calc(92px + env(safe-area-inset-bottom));
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        margin: 0 -16px 12px;
+        padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(14px);
       }
       h1 {
-        font:
-          600 28px/1.1 Georgia,
-          "Iowan Old Style",
-          Palatino,
-          serif;
-        margin: 8px 0 16px;
-        letter-spacing: -0.01em;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
       }
       h2 {
-        font:
-          600 20px/1.2 Georgia,
-          "Iowan Old Style",
-          Palatino,
-          serif;
-        margin: 0 0 12px;
+        font-size: 17px;
+        font-weight: 650;
+        letter-spacing: -0.01em;
+        margin: 0 0 10px;
       }
       nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 6;
         display: flex;
-        gap: 4px;
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 20px;
-        overflow-x: auto;
+        justify-content: center;
+        background: color-mix(in srgb, var(--panel) 92%, transparent);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--line);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
       }
       nav button {
+        flex: 1;
+        max-width: 96px;
         background: none;
         border: 0;
-        border-bottom: 3px solid transparent;
-        padding: 10px 12px;
-        font: inherit;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 6px 0;
+        font-size: 11px;
         color: var(--mute);
         cursor: pointer;
       }
+      nav svg {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       nav button[aria-selected="true"] {
-        color: var(--ink);
-        border-color: var(--acc);
+        color: var(--acc);
         font-weight: 600;
       }
       button,
@@ -103,20 +150,22 @@
         background: var(--acc);
         color: var(--acc-ink);
         border: 0;
-        border-radius: 8px;
-        padding: 10px 16px;
+        border-radius: 12px;
+        padding: 11px 18px;
         cursor: pointer;
         font-weight: 600;
       }
       .btn.alt {
-        background: transparent;
+        background: var(--tint);
         color: var(--ink);
-        border: 1px solid var(--line);
       }
       .btn.danger {
         background: transparent;
         color: var(--m1);
-        border: 1px solid var(--m1);
+        box-shadow: inset 0 0 0 1px var(--m1);
+      }
+      .btn:disabled {
+        opacity: 0.5;
       }
       .row {
         display: flex;
@@ -126,29 +175,40 @@
       }
       label {
         display: block;
-        font-weight: 600;
-        margin: 16px 0 6px;
+        font-size: 14px;
+        color: var(--mute);
+        margin: 18px 0 6px;
       }
       textarea,
       input[type="date"],
+      input[type="search"],
+      input[type="text"],
+      input[type="password"],
+      input[type="month"],
       select {
         width: 100%;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 10px;
+        border-radius: 12px;
+        padding: 11px 12px;
       }
       textarea {
-        min-height: 130px;
+        min-height: 120px;
         resize: vertical;
+      }
+      select {
+        width: auto;
+        max-width: 100%;
       }
       .drop {
         display: grid;
         place-items: center;
-        min-height: 240px;
+        aspect-ratio: 3/4;
+        max-height: 70vh;
+        margin: 0 auto;
         background: var(--panel);
         border: 1px dashed var(--line);
-        border-radius: 10px;
+        border-radius: 20px;
         overflow: hidden;
         cursor: pointer;
         color: var(--mute);
@@ -157,7 +217,7 @@
       }
       .drop img {
         width: 100%;
-        max-height: 420px;
+        height: 100%;
         object-fit: contain;
         display: block;
       }
@@ -169,14 +229,37 @@
       .moods button {
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 9px 2px;
+        border-radius: 12px;
+        padding: 10px 2px;
         cursor: pointer;
         font-size: 14px;
       }
       .moods button[aria-pressed="true"] {
         color: #fff;
         border-color: transparent;
+      }
+      .seg {
+        display: flex;
+        background: var(--tint);
+        border-radius: 12px;
+        padding: 3px;
+        margin-bottom: 14px;
+      }
+      .seg button {
+        flex: 1;
+        border: 0;
+        background: none;
+        border-radius: 9px;
+        padding: 7px 2px;
+        font-size: 14px;
+        cursor: pointer;
+        color: var(--mute);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--panel);
+        color: var(--ink);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
       }
       .cal-head {
         display: flex;
@@ -190,14 +273,14 @@
         gap: 4px;
       }
       .dow {
-        font-size: 13px;
+        font-size: 12px;
         color: var(--mute);
         text-align: center;
       }
       .day {
-        aspect-ratio: 1;
-        border: 1px solid var(--line);
-        border-radius: 6px;
+        aspect-ratio: 3/4;
+        border: 0;
+        border-radius: 10px;
         background: var(--panel) center/cover no-repeat;
         position: relative;
         cursor: pointer;
@@ -206,8 +289,8 @@
       }
       .day span {
         position: absolute;
-        top: 3px;
-        left: 5px;
+        top: 4px;
+        left: 6px;
         font-size: 12px;
         font-weight: 600;
       }
@@ -219,12 +302,12 @@
       }
       .day i {
         position: absolute;
-        right: 4px;
-        bottom: 4px;
+        right: 5px;
+        bottom: 5px;
         width: 9px;
         height: 9px;
         border-radius: 50%;
-        border: 1.5px solid var(--panel);
+        box-shadow: 0 0 0 2px var(--panel);
       }
       .day.sel {
         outline: 3px solid var(--acc);
@@ -235,14 +318,14 @@
       }
       .card {
         background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 16px;
         padding: 16px;
         margin-top: 16px;
       }
-      .card img {
+      .card img,
+      .card video {
         width: 100%;
-        border-radius: 8px;
+        border-radius: 12px;
         display: block;
         margin-bottom: 12px;
       }
@@ -254,10 +337,60 @@
         color: var(--mute);
         font-size: 14px;
       }
+      .list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .item {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+        background: var(--panel);
+        border: 0;
+        border-radius: 14px;
+        padding: 8px;
+        cursor: pointer;
+        font-size: 15px;
+      }
+      .item img {
+        width: 48px;
+        height: 64px;
+        object-fit: cover;
+        border-radius: 8px;
+        flex: none;
+      }
+      .item b {
+        display: block;
+        font-weight: 600;
+      }
+      div.item {
+        cursor: default;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+      .tools {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .tool {
+        background: var(--tint);
+        border: 0;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 14px;
+        cursor: pointer;
+      }
       .stage {
         position: relative;
         background: #000;
-        border-radius: 10px;
+        border-radius: 20px;
         overflow: hidden;
         min-height: 260px;
         display: grid;
@@ -277,7 +410,7 @@
         font-size: 13px;
         background: rgba(0, 0, 0, 0.55);
         padding: 3px 9px;
-        border-radius: 6px;
+        border-radius: 8px;
       }
       input[type="range"] {
         width: 100%;
@@ -286,15 +419,18 @@
       .toast {
         position: fixed;
         left: 50%;
-        bottom: 20px;
+        bottom: calc(84px + env(safe-area-inset-bottom));
         transform: translateX(-50%);
         background: var(--ink);
         color: var(--bg);
         padding: 10px 16px;
-        border-radius: 8px;
+        border-radius: 12px;
         opacity: 0;
         pointer-events: none;
         transition: opacity 0.2s;
+        z-index: 60;
+        max-width: 90vw;
+        text-align: center;
       }
       .toast.on {
         opacity: 1;
@@ -303,7 +439,7 @@
         position: fixed;
         inset: 0;
         background: #000;
-        z-index: 10;
+        z-index: 20;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -347,8 +483,6 @@
         height: 100%;
         object-fit: cover;
         display: block;
-      }
-      .viewfinder video {
         transform: scale(var(--z, 1));
       }
       .viewfinder video.mirror {
@@ -372,6 +506,19 @@
         object-fit: cover;
         opacity: 0.35;
       }
+      .lum {
+        position: absolute;
+        left: 10px;
+        right: 10px;
+        top: 10px;
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        border-radius: 10px;
+        padding: 6px 10px;
+        font-size: 13px;
+        text-align: center;
+        pointer-events: none;
+      }
       .shutter {
         width: 70px;
         height: 70px;
@@ -388,6 +535,10 @@
         left: 16px;
         right: 16px;
         bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
       }
       .zoomWrap input {
         width: 100%;
@@ -398,101 +549,10 @@
         inset: 0;
         display: grid;
         place-items: center;
-        font:
-          700 120px Georgia,
-          serif;
+        font: 700 120px var(--font);
         color: #fff;
         text-shadow: 0 0 12px #000;
         pointer-events: none;
-      }
-      .stats {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-      }
-      .stat {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 12px;
-      }
-      .stat b {
-        display: block;
-        font:
-          600 28px/1.1 Georgia,
-          serif;
-      }
-      .stat span {
-        color: var(--mute);
-        font-size: 14px;
-      }
-      .pair {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-      .pair img {
-        width: 100%;
-        aspect-ratio: 3/4;
-        object-fit: cover;
-        border-radius: 8px;
-        display: block;
-      }
-      .bar {
-        height: 8px;
-        background: var(--line);
-        border-radius: 4px;
-        overflow: hidden;
-      }
-      .bar i {
-        display: block;
-        height: 100%;
-        background: var(--acc);
-      }
-      .mrow {
-        display: grid;
-        grid-template-columns: 70px 1fr 64px;
-        gap: 8px;
-        align-items: center;
-        font-size: 14px;
-        margin: 6px 0;
-      }
-      .res {
-        display: block;
-        width: 100%;
-        text-align: left;
-        background: var(--panel);
-        border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px 10px;
-        margin-top: 6px;
-        cursor: pointer;
-      }
-      :root[data-theme="dark"] {
-        --bg: #10181f;
-        --panel: #18232c;
-        --ink: #e6edf1;
-        --mute: #93a3b0;
-        --line: #2a3a46;
-        --acc: #5fb7bf;
-        --acc-ink: #0b1418;
-        color-scheme: dark;
-      }
-      :root[data-theme="light"] {
-        --bg: #e8edf0;
-        --panel: #f6f8f9;
-        --ink: #17222d;
-        --mute: #5d6b78;
-        --line: #c9d3da;
-        --acc: #1f6f78;
-        --acc-ink: #fff;
-        color-scheme: light;
-      }
-      .zoomWrap {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 6px;
       }
       .burst {
         position: absolute;
@@ -527,14 +587,76 @@
         border-color: #000;
         background: rgba(0, 0, 0, 0.15);
       }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .stat {
+        background: var(--panel);
+        border-radius: 16px;
+        padding: 14px;
+      }
+      .stat b {
+        display: block;
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+      .stat span {
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .pair img {
+        width: 100%;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        border-radius: 12px;
+        display: block;
+      }
+      .bar {
+        height: 8px;
+        background: var(--line);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--acc);
+      }
+      .mrow {
+        display: grid;
+        grid-template-columns: 70px 1fr 64px;
+        gap: 8px;
+        align-items: center;
+        font-size: 14px;
+        margin: 6px 0;
+      }
+      .res {
+        display: block;
+        width: 100%;
+        text-align: left;
+        background: var(--panel);
+        border: 0;
+        border-radius: 12px;
+        padding: 8px 10px;
+        cursor: pointer;
+      }
       .tgs {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
       }
       .tg {
-        background: var(--panel);
-        border: 1px solid var(--line);
+        background: var(--tint);
+        border: 0;
         border-radius: 999px;
         padding: 6px 12px;
         cursor: pointer;
@@ -543,7 +665,6 @@
       .tg[aria-pressed="true"] {
         background: var(--acc);
         color: var(--acc-ink);
-        border-color: transparent;
       }
       .badge {
         cursor: default;
@@ -557,23 +678,21 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 10px;
       }
-      #trk input,
-      #ans {
+      #trk input {
         width: 100%;
         background: var(--panel);
         border: 1px solid var(--line);
-        border-radius: 8px;
-        padding: 8px;
+        border-radius: 12px;
+        padding: 9px 10px;
       }
       #ans {
         flex: 1;
         min-width: 0;
-        padding: 10px;
       }
       .cmp {
         position: relative;
         aspect-ratio: 3/4;
-        border-radius: 8px;
+        border-radius: 16px;
         overflow: hidden;
         background: #000;
       }
@@ -584,8 +703,44 @@
         height: 100%;
         object-fit: cover;
       }
+      .strip {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        padding: 4px 0;
+      }
+      .strip img {
+        height: 72px;
+        aspect-ratio: 3/4;
+        object-fit: cover;
+        border-radius: 6px;
+        cursor: pointer;
+        flex: none;
+      }
+      details {
+        margin-top: 14px;
+      }
       details summary {
         cursor: pointer;
+        color: var(--mute);
+        font-size: 14px;
+      }
+      .lock {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 24px;
+      }
+      .lock input {
+        text-align: center;
+        font-size: 24px;
+        letter-spacing: 0.3em;
+        margin: 12px 0;
+        max-width: 240px;
       }
       [hidden] {
         display: none !important;
@@ -599,14 +754,37 @@
   </head>
   <body>
     <main>
-      <h1>Daily log</h1>
+      <header class="top"><h1 id="pageTitle">Today</h1></header>
       <nav role="tablist">
-        <button role="tab" data-tab="today">Today</button>
-        <button role="tab" data-tab="cal">Calendar</button>
-        <button role="tab" data-tab="play">Timelapse</button>
-        <button role="tab" data-tab="stats">Stats</button>
-        <button role="tab" data-tab="backup">Backup</button>
-        <button role="tab" data-tab="settings">Settings</button>
+        <button role="tab" data-tab="today">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="13" r="4" />
+            <path d="M4 8h3l2-3h6l2 3h3v11H4z" /></svg
+          >Today
+        </button>
+        <button role="tab" data-tab="cal">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="15" rx="2" />
+            <path d="M4 10h16M9 3v4M15 3v4" /></svg
+          >Journal
+        </button>
+        <button role="tab" data-tab="play">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 5l11 7-11 7z" /></svg
+          >Playback
+        </button>
+        <button role="tab" data-tab="stats">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 20V11M12 20V5M19 20v-7" /></svg
+          >Insights
+        </button>
+        <button role="tab" data-tab="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.3" />
+            <circle cx="12" cy="12" r="1.3" />
+            <circle cx="19" cy="12" r="1.3" /></svg
+          >More
+        </button>
       </nav>
 
       <section id="tab-today">
@@ -642,40 +820,62 @@
           ><input type="range" id="adjC" min="70" max="140" value="100" />
           <label for="adjW">Warmth</label
           ><input type="range" id="adjW" min="0" max="40" value="0" />
+          <div class="row" style="margin-top: 10px">
+            <button class="btn alt" id="saveLook" type="button">
+              Save as my look</button
+            ><button class="btn alt" id="applyLook" type="button">
+              Apply my look
+            </button>
+          </div>
         </details>
         <label>How are you feeling?</label>
         <div class="moods" id="moods"></div>
-        <label>Feelings <span class="muted">(pick any)</span></label>
-        <div class="tgs" id="feels"></div>
-        <label>Tags</label>
-        <div class="tgs" id="tags"></div>
-        <label>Trackers</label>
-        <div id="trk"></div>
-        <label for="ans" id="promptQ"></label>
-        <div class="row">
-          <input type="text" id="ans" /><button
-            class="btn alt"
-            id="newPrompt"
-            type="button"
-          >
-            Another
-          </button>
-        </div>
+        <details id="more">
+          <summary>Feelings, tags, habits, trackers</summary>
+          <label>Feelings <span class="muted">(pick any)</span></label>
+          <div class="tgs" id="feels"></div>
+          <label>Tags</label>
+          <div class="tgs" id="tags"></div>
+          <label>Habits</label>
+          <div class="tgs" id="habits"></div>
+          <label>Trackers</label>
+          <div id="trk"></div>
+          <label for="ans" id="promptQ"></label>
+          <div class="row">
+            <input type="text" id="ans" /><button
+              class="btn alt"
+              id="newPrompt"
+              type="button"
+            >
+              Another
+            </button>
+          </div>
+        </details>
         <label for="note">Notes</label>
+        <div class="tools">
+          <button type="button" class="tool" id="tB" aria-label="Bold">
+            <b>B</b></button
+          ><button type="button" class="tool" id="tL">List</button
+          ><button type="button" class="tool" id="tC">Task</button
+          ><button type="button" class="tool" id="tW">Weekly review</button
+          ><button type="button" class="tool" id="favBtn">☆ Star</button>
+        </div>
         <textarea
           id="note"
           placeholder="Write as little or as much as you like"
         ></textarea>
         <div class="muted" id="wc"></div>
-        <label>Voice note or short video</label>
-        <div class="row">
-          <button class="btn alt" id="recA" type="button">Record voice</button
-          ><button class="btn alt" id="recV" type="button">
-            Record 5s video</button
-          ><button class="btn" id="recStop" type="button" hidden>Stop</button
-          ><button class="btn alt" id="recDel" type="button">Remove</button>
-        </div>
-        <div id="clipBox" style="margin-top: 8px"></div>
+        <details>
+          <summary>Voice note or short video</summary>
+          <div class="row">
+            <button class="btn alt" id="recA" type="button">Record voice</button
+            ><button class="btn alt" id="recV" type="button">
+              Record 5s video</button
+            ><button class="btn" id="recStop" type="button" hidden>Stop</button
+            ><button class="btn alt" id="recDel" type="button">Remove</button>
+          </div>
+          <div id="clipBox" style="margin-top: 8px"></div>
+        </details>
         <div class="row" style="margin-top: 16px">
           <button class="btn" id="save">Save entry</button>
           <button class="btn alt" id="clearPhoto">Remove photo</button>
@@ -685,32 +885,63 @@
       </section>
 
       <section id="tab-cal" hidden>
-        <input
-          type="search"
-          id="search"
-          placeholder="Search your notes"
-          aria-label="Search notes"
-          style="
-            width: 100%;
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 12px;
-          "
-        />
-        <div id="results"></div>
-        <div class="cal-head">
-          <button class="btn alt" id="prev" aria-label="Previous month">
-            Prev
-          </button>
-          <h2 id="monthTitle" style="margin: 0"></h2>
-          <button class="btn alt" id="next" aria-label="Next month">
-            Next
-          </button>
+        <div class="seg" id="seg">
+          <button data-v="month" aria-pressed="true">Month</button
+          ><button data-v="timeline" aria-pressed="false">Timeline</button
+          ><button data-v="starred" aria-pressed="false">Starred</button
+          ><button data-v="search" aria-pressed="false">Search</button>
         </div>
-        <div class="grid" id="grid"></div>
-        <div id="detail"></div>
+        <div id="v-list" class="list" hidden></div>
+        <div id="v-search" hidden>
+          <input
+            type="search"
+            id="sq"
+            placeholder="Search notes and answers"
+            aria-label="Search text"
+          />
+          <div class="row" style="margin-top: 8px">
+            <select id="sm" aria-label="Mood">
+              <option value="0">Any mood</option>
+              <option value="1">Rough</option>
+              <option value="2">Low</option>
+              <option value="3">Okay</option>
+              <option value="4">Good</option>
+              <option value="5">Great</option></select
+            ><select id="st" aria-label="Tag"></select>
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <input
+              type="date"
+              id="sf"
+              aria-label="From"
+              style="flex: 1"
+            /><input type="date" id="sx" aria-label="To" style="flex: 1" />
+          </div>
+          <label
+            style="
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin: 10px 0 0;
+              font-weight: 400;
+            "
+            ><input type="checkbox" id="sp" /> Only days with a photo</label
+          >
+          <div id="sres" class="list"></div>
+        </div>
+        <div id="v-month">
+          <div class="cal-head">
+            <button class="btn alt" id="prev" aria-label="Previous month">
+              Prev
+            </button>
+            <h2 id="monthTitle" style="margin: 0"></h2>
+            <button class="btn alt" id="next" aria-label="Next month">
+              Next
+            </button>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div id="detail"></div>
+        </div>
       </section>
 
       <section id="tab-play" hidden>
@@ -755,6 +986,16 @@
             "
             ><input type="checkbox" id="loop" /> Loop</label
           >
+          <label
+            style="
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin: 0;
+              font-weight: 400;
+            "
+            ><input type="checkbox" id="shuf" /> Shuffle</label
+          >
           <span class="muted" id="playCount"></span>
         </div>
         <div class="row" style="margin-top: 8px">
@@ -786,6 +1027,26 @@
       <section id="tab-backup" hidden>
         <h2>Your data</h2>
         <p id="stats" class="muted"></p>
+        <div class="row" style="margin: 10px 0">
+          <label style="margin: 0"
+            >From <input type="date" id="expFrom" /></label
+          ><label style="margin: 0">To <input type="date" id="expTo" /></label>
+        </div>
+        <label
+          style="display: flex; gap: 6px; align-items: center; margin: 6px 0"
+        >
+          <input type="checkbox" id="expNotes" checked /> Include notes and
+          answers</label
+        >
+        <label
+          style="
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            margin: 6px 0 12px;
+          "
+          ><input type="checkbox" id="expEnc" /> Encrypt with a password</label
+        >
         <p>
           Everything is stored in this browser on this device. Export a backup
           regularly. The zip holds your photos as normal JPEG files plus an
@@ -795,7 +1056,7 @@
         <div class="row">
           <button class="btn" id="export">Export backup (.zip)</button>
           <button class="btn alt" id="importBtn">Import backup</button>
-          <input type="file" id="importFile" accept=".zip" hidden />
+          <input type="file" id="importFile" accept=".zip,.dlenc" hidden />
         </div>
         <p class="muted" id="persistNote"></p>
       </section>
@@ -808,10 +1069,41 @@
           <option value="light">Light</option>
           <option value="dark">Dark</option>
         </select>
+        <label for="accent">Accent color</label
+        ><select id="accent"></select>
+        <label for="font">Font</label
+        ><select id="font"></select>
         <h2 style="margin-top: 28px">Storage used by photos</h2>
         <div id="storeBody"></div>
         <h2 style="margin-top: 28px">Trackers and tags</h2>
         <div id="cfg"></div>
+        <h2 style="margin-top: 28px">Privacy</h2>
+        <p class="muted">
+          The passcode hides the screen when you come back to the app. It
+          doesn’t encrypt what’s stored on this device. Use an encrypted backup
+          for that.
+        </p>
+        <div class="row">
+          <button class="btn alt" id="setPin">Set passcode</button
+          ><button class="btn alt" id="rmPin" hidden>Remove passcode</button>
+        </div>
+        <h2 style="margin-top: 28px">Letters to future you</h2>
+        <textarea
+          id="letText"
+          placeholder="Write a note to read later"
+          style="min-height: 90px"
+        ></textarea>
+        <div class="row" style="margin-top: 8px">
+          <input
+            type="date"
+            id="letDate"
+            aria-label="Open on"
+            style="flex: 1"
+          /><button class="btn" id="letSave">Seal letter</button>
+        </div>
+        <div id="letList" class="list"></div>
+        <h2 style="margin-top: 28px">Recently deleted</h2>
+        <div id="trashBox" class="list"></div>
         <h2 style="margin-top: 28px">Clear all data</h2>
         <p class="muted">
           Permanently deletes every entry and photo from this browser. Export a
@@ -824,9 +1116,8 @@
       <div class="camBar">
         <button class="chip" id="gGrid" aria-pressed="false">Grid</button>
         <button class="chip" id="gHead" aria-pressed="false">Head guide</button>
-        <button class="chip" id="gGhost" aria-pressed="false">
-          Last photo
-        </button>
+        <button class="chip" id="gGhost" aria-pressed="false">Ghost</button>
+        <button class="chip" id="gSrc">Ghost: last</button>
         <button class="chip" id="gMirror" aria-pressed="false">Mirror</button>
         <button class="chip" id="gTimer">Timer: off</button>
         <button class="chip" id="gBurst" aria-pressed="false">Burst</button>
@@ -837,6 +1128,7 @@
         <video id="vid" playsinline muted></video>
         <img class="ghost" id="ghost" alt="" hidden />
         <div class="count" id="count" hidden></div>
+        <div class="lum" id="lum" hidden></div>
         <div class="zoomWrap">
           <div class="row" id="lens" style="gap: 6px"></div>
           <input
@@ -874,12 +1166,27 @@
         <button class="chip" id="camSwitch">Flip camera</button>
       </div>
     </div>
+    <div class="lock" id="lock" hidden>
+      <div>
+        <h2>Locked</h2>
+        <input
+          type="password"
+          id="pin"
+          inputmode="numeric"
+          autocomplete="off"
+          aria-label="Passcode"
+        />
+        <p class="muted" id="pinErr"></p>
+        <button class="btn" id="unlock">Unlock</button>
+      </div>
+    </div>
     <div class="toast" id="toast" role="status"></div>
 
     <script>
       const $ = (s) => document.querySelector(s);
       const MOODS = ["Rough", "Low", "Okay", "Good", "Great"];
       let db,
+        trash = [],
         entries = new Map(),
         urls = new Map(),
         pending,
@@ -927,8 +1234,15 @@
           t.onerror = () => rej(t.error);
         });
       async function load() {
-        const all = await tx("readonly", (s) => s.getAll());
-        entries = new Map(all.map((e) => [e.date, e]));
+        const all = await tx("readonly", (s) => s.getAll()),
+          now = Date.now();
+        for (const e of all)
+          if (e.del && now - e.del > 30 * 864e5)
+            await tx("readwrite", (s) => s.delete(e.date));
+        trash = all
+          .filter((e) => e.del && now - e.del <= 30 * 864e5)
+          .sort((a, b) => b.del - a.del);
+        entries = new Map(all.filter((e) => !e.del).map((e) => [e.date, e]));
         urls.forEach((u) => URL.revokeObjectURL(u));
         urls.clear();
       }
@@ -953,14 +1267,25 @@
 
       /* ---------- tabs ---------- */
       function setTab(name) {
+        $("#pageTitle").textContent =
+          {
+            today: "Today",
+            cal: "Journal",
+            play: "Playback",
+            stats: "Insights",
+            settings: "More",
+          }[name] || "";
         for (const b of document.querySelectorAll("nav button"))
           b.setAttribute("aria-selected", b.dataset.tab === name);
         for (const t of ["today", "cal", "play", "stats", "backup", "settings"])
-          $("#tab-" + t).hidden = t !== name;
+          $("#tab-" + t).hidden = !(
+            t === name ||
+            (name === "settings" && t === "backup")
+          );
         if (name !== "play") stop();
-        if (name === "cal") renderCal();
+        if (name === "cal") setJV(jv);
         if (name === "play") initPlay();
-        if (name === "backup") renderStats();
+        if (name === "backup" || name === "settings") renderStats();
         if (name === "stats") renderStatsTab();
         if (name === "settings") {
           renderSettings();
@@ -1004,11 +1329,14 @@
         mood = e ? e.mood || 0 : 0;
         feels = new Set(e ? e.feels || [] : []);
         tagsSel = new Set(e ? e.tags || [] : []);
+        habitsSel = new Set(e ? e.habits || [] : []);
+        fav = !!(e && e.fav);
         curT = e ? e.t || {} : {};
         $("#note").value = d ? d.note : e ? e.note || "" : "";
         $("#ans").value = d ? d.ans : e ? e.ans || "" : "";
         paintMoods();
         renderChips();
+        paintFav();
         showClip();
         setPrompt();
         wc();
@@ -1047,11 +1375,18 @@
         localStorage.getItem("guides") || '{"head":true}',
       );
       const vid = $("#vid");
+      let ghostSrc = localStorage.getItem("ghostSrc") || "yesterday";
       function lastPhotoEntry() {
-        const d = $("#date").value;
-        return [...entries.values()]
-          .filter((e) => e.photo && e.date < d)
-          .sort((a, b) => b.date.localeCompare(a.date))[0];
+        const d = $("#date").value,
+          all = [...entries.values()]
+            .filter((e) => e.photo)
+            .sort((a, b) => a.date.localeCompare(b.date)),
+          rev = [...all].reverse();
+        if (ghostSrc === "first") return all.find((e) => e.date < d);
+        const back = ghostSrc === "week" ? 7 : ghostSrc === "month" ? 30 : 0;
+        return back
+          ? rev.find((e) => e.date <= key(dn(d) - back))
+          : rev.find((e) => e.date < d);
       }
       function paintGuides() {
         $("#svgGrid").style.display = guides.grid ? "" : "none";
@@ -1098,6 +1433,7 @@
           vid.srcObject = stream;
           await vid.play();
           setupZoom();
+          startSamp();
           paintGuides();
         } catch {
           toast("Camera blocked or unavailable");
@@ -1110,6 +1446,7 @@
       }
       function closeCam() {
         stopStream();
+        stopSamp();
         $("#cam").hidden = true;
       }
       async function openCam() {
@@ -1170,6 +1507,14 @@
       }
       function paintOpts() {
         $("#gFrame").textContent = "Frame " + frame;
+        $("#gSrc").textContent =
+          "Ghost: " +
+          {
+            yesterday: "last",
+            week: "1 week",
+            month: "1 month",
+            first: "first",
+          }[ghostSrc];
         $("#gBurst").setAttribute("aria-pressed", burst);
         $("#gLight").setAttribute("aria-pressed", lit);
         $("#cam").classList.toggle("lit", lit);
@@ -1228,6 +1573,7 @@
         closeCam();
       }
       async function go() {
+        if (timerSec) await still();
         if (!burst) {
           const b = await grab();
           if (b) finish(b);
@@ -1381,6 +1727,8 @@
             ck,
             feels: fe,
             tags: tg,
+            habits: [...habitsSel],
+            fav,
             t,
             updated: Date.now(),
           }),
@@ -1458,6 +1806,17 @@
         const h = document.createElement("h2");
         h.textContent = nice(selected);
         c.append(h);
+        const chp = CH.find((x) => selected >= x.s && selected <= x.e),
+          cd = cycleDay(selected),
+          meta = [chp ? "Chapter: " + chp.n : "", cd ? "Cycle day " + cd : ""]
+            .filter(Boolean)
+            .join(", ");
+        if (meta) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = meta;
+          c.append(p);
+        }
         if (!e) {
           const p = document.createElement("p");
           p.className = "muted";
@@ -1491,7 +1850,7 @@
           if (e.note) {
             const p = document.createElement("p");
             p.className = "note";
-            p.textContent = e.note;
+            p.innerHTML = md(e.note);
             c.append(p);
           }
           const x = [
@@ -1524,15 +1883,33 @@
         };
         r.append(ed);
         if (e) {
+          const st = document.createElement("button");
+          st.className = "btn alt";
+          st.textContent = e.fav ? "★ Starred" : "☆ Star";
+          st.onclick = async () => {
+            await tx("readwrite", (s) => s.put({ ...e, fav: !e.fav }));
+            await load();
+            renderCal();
+          };
+          r.append(st);
+        }
+        if (e) {
           const del = document.createElement("button");
           del.className = "btn danger";
           del.textContent = "Delete";
           del.onclick = async () => {
-            if (!confirm("Delete this entry? This can’t be undone.")) return;
-            await tx("readwrite", (s) => s.delete(selected));
+            if (
+              !confirm(
+                "Move this entry to Recently deleted? You can restore it for 30 days.",
+              )
+            )
+              return;
+            await tx("readwrite", (s) =>
+              s.put({ ...entries.get(selected), del: Date.now() }),
+            );
             await load();
             renderCal();
-            toast("Deleted");
+            toast("Moved to Recently deleted");
           };
           r.append(del);
         }
@@ -1556,6 +1933,7 @@
         reel = [...entries.values()]
           .filter((e) => e.photo && e.date >= cut && passFilt(e))
           .sort((a, b) => a.date.localeCompare(b.date));
+        if ($("#shuf").checked) reel.sort(() => Math.random() - 0.5);
         const has = reel.length > 0;
         $("#playImg").hidden = !has;
         $("#stamp").hidden = !has;
@@ -1607,10 +1985,13 @@
           start();
         }
       };
-      $("#range").onchange = $("#filt").onchange = () => {
-        stop();
-        initPlay();
-      };
+      $("#range").onchange =
+        $("#filt").onchange =
+        $("#shuf").onchange =
+          () => {
+            stop();
+            initPlay();
+          };
       $("#ovMood").onchange = $("#ovCap").onchange = () => {
         if (reel.length) show(idx);
       };
@@ -1720,10 +2101,13 @@
           return;
         }
         const files = [],
-          meta = [];
-        for (const e of [...entries.values()].sort((a, b) =>
-          a.date.localeCompare(b.date),
-        )) {
+          meta = [],
+          inc = $("#expNotes").checked,
+          from = $("#expFrom").value || "0000",
+          to = $("#expTo").value || "9999";
+        for (const e of [...entries.values()]
+          .filter((e) => e.date >= from && e.date <= to)
+          .sort((a, b) => a.date.localeCompare(b.date))) {
           const pf = e.photo ? `photos/${e.date}.jpg` : null;
           if (pf)
             files.push({
@@ -1741,16 +2125,18 @@
           meta.push({
             date: e.date,
             mood: e.mood || null,
-            note: e.note || "",
+            note: inc ? e.note || "" : "",
             photo: pf,
             clip: cf,
             ck: e.ck || null,
             ctype: e.clip ? e.clip.type : null,
             feels: e.feels || [],
             tags: e.tags || [],
+            habits: e.habits || [],
+            fav: !!e.fav,
             t: e.t || {},
-            ans: e.ans || "",
-            q: e.q || "",
+            ans: inc ? e.ans || "" : "",
+            q: inc ? e.q || "" : "",
             updated: e.updated,
           });
         }
@@ -1758,16 +2144,44 @@
           name: "entries.json",
           data: new TextEncoder().encode(
             JSON.stringify(
-              { app: "daily-log", version: 1, entries: meta },
+              {
+                app: "daily-log",
+                version: 1,
+                entries: meta,
+                settings: {
+                  tags: TAGS,
+                  habits: HABITS,
+                  trackers: TRK,
+                  chapters: CH,
+                  goals: GOALS,
+                  letters: inc ? LET : [],
+                },
+              },
               null,
               2,
             ),
           ),
         });
         const a = document.createElement("a");
-        a.href = URL.createObjectURL(makeZip(files));
-        a.download = "daily-log-backup-" + fmt(new Date()) + ".zip";
+        let out = makeZip(files),
+          ext = "zip";
+        if ($("#expEnc").checked) {
+          const pw = prompt(
+            "Choose a password. If you lose it, the backup can’t be opened.",
+          );
+          if (!pw) return;
+          try {
+            out = await enc(out, pw);
+            ext = "dlenc";
+          } catch {
+            toast("Encryption needs https");
+            return;
+          }
+        }
+        a.href = URL.createObjectURL(out);
+        a.download = "daily-log-backup-" + fmt(new Date()) + "." + ext;
         a.click();
+        localStorage.setItem("lastBackup", Date.now());
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
         toast("Backup downloaded");
       };
@@ -1776,10 +2190,19 @@
         const f = ev.target.files[0];
         if (!f) return;
         try {
-          const z = readZip(await f.arrayBuffer()),
+          let buf = await f.arrayBuffer();
+          if (
+            new TextDecoder().decode(new Uint8Array(buf, 0, 6)) === "DLENC1"
+          ) {
+            const pw = prompt("Backup password");
+            if (!pw) return;
+            buf = await dec(buf, pw);
+          }
+          const z = readZip(buf),
             meta = JSON.parse(new TextDecoder().decode(z["entries.json"]));
           let added = 0,
             skipped = 0;
+          mergeSettings(meta.settings);
           for (const m of meta.entries) {
             const ex = entries.get(m.date);
             if (ex && (ex.updated || 0) >= (m.updated || 0)) {
@@ -1806,6 +2229,8 @@
                 ck: m.ck || null,
                 feels: m.feels || [],
                 tags: m.tags || [],
+                habits: m.habits || [],
+                fav: !!m.fav,
                 t: m.t || {},
                 updated: m.updated || Date.now(),
               }),
@@ -1959,11 +2384,15 @@
             fig(l, "Latest photo") +
             "</div>";
         }
-        h += extraStats();
+        h += extraStats() + moreStats();
         b.innerHTML = h;
         wireCmp();
+        wireStrip();
       }
       function renderSettings() {
+        renderTrash();
+        renderLockBtn();
+        renderLetters();
         $("#theme").value = localStorage.getItem("theme") || "system";
         const ph = [...entries.values()].filter((e) => e.photo),
           tot = ph.reduce((a, e) => a + e.photo.size, 0),
@@ -2022,36 +2451,6 @@
         renderSettings();
         toast("All data cleared");
       };
-      $("#search").oninput = (e) => {
-        const q = e.target.value.trim().toLowerCase(),
-          box = $("#results");
-        box.innerHTML = "";
-        if (!q) return;
-        const hits = [...entries.values()]
-          .filter((x) => (x.note || "").toLowerCase().includes(q))
-          .sort((a, b) => b.date.localeCompare(a.date))
-          .slice(0, 30);
-        if (!hits.length) {
-          box.innerHTML = '<p class="muted">No notes match.</p>';
-          return;
-        }
-        hits.forEach((x) => {
-          const b = document.createElement("button"),
-            i = x.note.toLowerCase().indexOf(q);
-          b.className = "res";
-          b.textContent =
-            nice(x.date) + ": " + x.note.slice(Math.max(0, i - 30), i + 60);
-          b.onclick = () => {
-            selected = x.date;
-            month = parse(x.date);
-            $("#search").value = "";
-            box.innerHTML = "";
-            renderCal();
-          };
-          box.append(b);
-        });
-      };
-
       /* ---------- entry extras: feelings, tags, trackers, prompts, drafts, clips, memories ---------- */
       const FEELS = [
         "Calm",
@@ -2088,6 +2487,8 @@
         ]);
       let feels = new Set(),
         tagsSel = new Set(),
+        habitsSel = new Set(),
+        fav = false,
         curT = {},
         clip,
         clipKind,
@@ -2145,6 +2546,7 @@
         };
         mk($("#feels"), FEELS, feels);
         mk($("#tags"), TAGS, tagsSel);
+        mk($("#habits"), HABITS, habitsSel);
         $("#trk").innerHTML = "";
         TRK.forEach((k) => {
           const l = document.createElement("label");
@@ -2223,6 +2625,63 @@
               TAGS.push(n.trim().toLowerCase());
               saveL("tags", TAGS);
             }
+          },
+        );
+        sec(
+          "Habits",
+          HABITS,
+          (t) => t,
+          (i) => {
+            HABITS.splice(i, 1);
+            saveL("habits", HABITS);
+          },
+          () => {
+            const n = prompt("New habit");
+            if (n) {
+              HABITS.push(n.trim());
+              saveL("habits", HABITS);
+            }
+          },
+        );
+        sec(
+          "Chapters",
+          CH,
+          (c) => c.n + " (" + c.s + " to " + c.e + ")",
+          (i) => {
+            CH.splice(i, 1);
+            saveL("chapters", CH);
+          },
+          () => {
+            const n = prompt("Chapter name (for example New job)"),
+              a = prompt("Start date (YYYY-MM-DD)"),
+              z = prompt("End date (YYYY-MM-DD)"),
+              ok = /^\d{4}-\d\d-\d\d$/;
+            if (n && ok.test(a || "") && ok.test(z || "")) {
+              CH.push({ n, s: a, e: z });
+              saveL("chapters", CH);
+            } else if (n) toast("Dates must look like 2026-01-31");
+          },
+        );
+        sec(
+          "Goals",
+          GOALS,
+          (g) => g.n + " ≥ " + g.min + " on " + g.days + " days a month",
+          (i) => {
+            GOALS.splice(i, 1);
+            saveL("goals", GOALS);
+          },
+          () => {
+            const n = prompt(
+                "Tracker name, exactly as shown (" +
+                  TRK.map((k) => k.n).join(", ") +
+                  ")",
+              ),
+              m = +prompt("Minimum value (for example 7)"),
+              d = +prompt("On how many days each month?");
+            if (n && TRK.some((k) => k.n === n) && d > 0) {
+              GOALS.push({ n, min: m, days: d });
+              saveL("goals", GOALS);
+            } else if (n) toast("Tracker name not found");
           },
         );
       }
@@ -2316,6 +2775,7 @@
       function renderMem() {
         const box = $("#mem");
         box.innerHTML = "";
+        letterCards(box);
         const d = parse($("#date").value),
           found = [];
         [
@@ -2372,18 +2832,26 @@
           MOODS.map(
             (m, i) => `<option value="m${i + 1}">Mood: ${m}</option>`,
           ).join("") +
-          TAGS.map((t) => `<option value="t${t}">Tag: ${t}</option>`).join("");
+          TAGS.map((t) => `<option value="t${t}">Tag: ${esc(t)}</option>`).join(
+            "",
+          ) +
+          '<option value="fav">Starred days</option>' +
+          CH.map(
+            (c, i) => `<option value="c${i}">Chapter: ${esc(c.n)}</option>`,
+          ).join("");
         f.value = v;
         if (f.value !== v) f.value = "all";
       }
       const passFilt = (e) => {
         const v = $("#filt").value;
-        return (
-          v === "all" ||
-          (v[0] === "m"
-            ? e.mood === +v[1]
-            : (e.tags || []).includes(v.slice(1)))
-        );
+        if (v === "all") return true;
+        if (v === "fav") return !!e.fav;
+        if (v[0] === "m") return e.mood === +v[1];
+        if (v[0] === "c") {
+          const c = CH[+v.slice(1)];
+          return !!c && e.date >= c.s && e.date <= c.e;
+        }
+        return (e.tags || []).includes(v.slice(1));
       };
       $("#expVid").onclick = async () => {
         if (!reel.length || !window.MediaRecorder) {
@@ -2618,6 +3086,780 @@
         up();
       }
 
+      /* ---------- v3: helpers, journal views, extras ---------- */
+      const esc = (t) =>
+        String(t).replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c],
+        );
+      const md = (t) =>
+        esc(t)
+          .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/^- \[x\] /gm, "☑ ")
+          .replace(/^- \[ \] /gm, "☐ ")
+          .replace(/^- /gm, "• ");
+      let LET = store("letters", []),
+        CH = store("chapters", []),
+        GOALS = store("goals", []),
+        HABITS = store("habits", ["Vitamins", "Stretched", "Medication"]),
+        jv = "month",
+        hiddenAt = 0;
+      if (!TAGS.includes("weekly review")) {
+        TAGS.push("weekly review");
+        saveL("tags", TAGS);
+      }
+      function cycleDay(d) {
+        const n = dn(d);
+        let best = null;
+        for (const e of entries.values()) {
+          if (!(e.tags || []).includes("period")) continue;
+          const m = dn(e.date),
+            pv = entries.get(key(m - 1));
+          if (
+            m <= n &&
+            !(pv && (pv.tags || []).includes("period")) &&
+            (best === null || m > best)
+          )
+            best = m;
+        }
+        return best !== null && n - best < 45 ? n - best + 1 : 0;
+      }
+      // journal views
+      function itemRow(e) {
+        const b = document.createElement("button");
+        b.className = "item";
+        b.type = "button";
+        if (e.photo) {
+          const i = new Image();
+          i.src = photoUrl(e);
+          i.alt = "";
+          b.append(i);
+        }
+        const t = document.createElement("div"),
+          h = document.createElement("b"),
+          s = document.createElement("span");
+        h.textContent = nice(e.date) + (e.fav ? " ★" : "");
+        s.className = "muted";
+        s.textContent = [
+          e.mood ? MOODS[e.mood - 1] : "",
+          (e.note || e.ans || "").replace(/\s+/g, " ").slice(0, 80),
+        ]
+          .filter(Boolean)
+          .join(", ");
+        t.append(h, s);
+        b.append(t);
+        b.onclick = () => {
+          selected = e.date;
+          month = parse(e.date);
+          setJV("month");
+        };
+        return b;
+      }
+      function renderList(starOnly) {
+        const b = $("#v-list");
+        b.innerHTML = "";
+        const es = [...entries.values()]
+          .filter((e) => !starOnly || e.fav)
+          .sort((a, c) => c.date.localeCompare(a.date));
+        if (!es.length) {
+          b.innerHTML =
+            '<p class="muted">' +
+            (starOnly
+              ? "Star a day and it shows up here."
+              : "Nothing logged yet.") +
+            "</p>";
+          return;
+        }
+        es.forEach((e) => b.append(itemRow(e)));
+      }
+      function fillSearchTags() {
+        const v = $("#st").value;
+        $("#st").innerHTML =
+          '<option value="">Any tag</option>' +
+          TAGS.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join(
+            "",
+          );
+        $("#st").value = v;
+      }
+      function runSearch() {
+        const q = $("#sq").value.trim().toLowerCase(),
+          m = +$("#sm").value,
+          t = $("#st").value,
+          f = $("#sf").value,
+          to = $("#sx").value,
+          ph = $("#sp").checked,
+          box = $("#sres");
+        box.innerHTML = "";
+        const hits = [...entries.values()]
+          .filter(
+            (e) =>
+              (!q ||
+                ((e.note || "") + " " + (e.ans || ""))
+                  .toLowerCase()
+                  .includes(q)) &&
+              (!m || e.mood === m) &&
+              (!t || (e.tags || []).includes(t)) &&
+              (!f || e.date >= f) &&
+              (!to || e.date <= to) &&
+              (!ph || e.photo),
+          )
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 60);
+        if (!hits.length) {
+          box.innerHTML = '<p class="muted">No matches.</p>';
+          return;
+        }
+        hits.forEach((e) => box.append(itemRow(e)));
+      }
+      ["sq", "sm", "st", "sf", "sx", "sp"].forEach(
+        (id) => ($("#" + id).oninput = runSearch),
+      );
+      function setJV(v) {
+        jv = v;
+        $("#v-month").hidden = v !== "month";
+        $("#v-list").hidden = !(v === "timeline" || v === "starred");
+        $("#v-search").hidden = v !== "search";
+        document
+          .querySelectorAll("#seg button")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+        if (v === "month") renderCal();
+        else if (v === "search") {
+          fillSearchTags();
+          runSearch();
+        } else renderList(v === "starred");
+      }
+      document
+        .querySelectorAll("#seg button")
+        .forEach((b) => (b.onclick = () => setJV(b.dataset.v)));
+      // notes tools + star + weekly review
+      const insTxt = (t) => {
+        const n = $("#note"),
+          a = n.selectionStart,
+          b = n.selectionEnd;
+        n.value = n.value.slice(0, a) + t + n.value.slice(b);
+        n.focus();
+        n.selectionStart = n.selectionEnd = a + t.length;
+        draft();
+      };
+      $("#tB").onclick = () => {
+        const n = $("#note");
+        insTxt(
+          "**" +
+            (n.value.slice(n.selectionStart, n.selectionEnd) || "text") +
+            "**",
+        );
+      };
+      $("#tL").onclick = () => insTxt("\n- ");
+      $("#tC").onclick = () => insTxt("\n- [ ] ");
+      $("#tW").onclick = () => {
+        const t =
+          "**Wins**\n- \n\n**Struggles**\n- \n\n**Intention for next week**\n- ";
+        $("#note").value = $("#note").value.trim()
+          ? $("#note").value + "\n\n" + t
+          : t;
+        tagsSel.add("weekly review");
+        renderChips();
+        draft();
+      };
+      function paintFav() {
+        $("#favBtn").textContent = fav ? "★ Starred" : "☆ Star";
+      }
+      $("#favBtn").onclick = () => {
+        fav = !fav;
+        paintFav();
+      };
+      // photo look preset
+      $("#saveLook").onclick = () => {
+        saveL("look", adj);
+        toast("Look saved");
+      };
+      $("#applyLook").onclick = () => {
+        const l = store("look", null);
+        if (!l) {
+          toast("Save a look first");
+          return;
+        }
+        adj = { ...l };
+        $("#adjB").value = adj.b;
+        $("#adjC").value = adj.c;
+        $("#adjW").value = adj.w;
+        const i = $("#drop img");
+        if (i) i.style.filter = cssFilter();
+      };
+      // ghost source, lighting check, hold-still
+      $("#gSrc").onclick = () => {
+        const o = ["yesterday", "week", "month", "first"];
+        ghostSrc = o[(o.indexOf(ghostSrc) + 1) % 4];
+        localStorage.setItem("ghostSrc", ghostSrc);
+        guides.ghost = true;
+        localStorage.setItem("guides", JSON.stringify(guides));
+        paintGuides();
+        paintOpts();
+      };
+      let samp = null,
+        prevF = null,
+        motion = 99;
+      function startSamp() {
+        stopSamp();
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 32;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        samp = setInterval(() => {
+          if (!vid.videoWidth) return;
+          x.drawImage(vid, 0, 0, 24, 32);
+          const d = x.getImageData(0, 0, 24, 32).data,
+            L = new Float32Array(768);
+          let s = 0,
+            ctr = 0,
+            cn = 0,
+            df = 0;
+          for (let p = 0; p < 768; p++) {
+            const l =
+              0.3 * d[p * 4] + 0.59 * d[p * 4 + 1] + 0.11 * d[p * 4 + 2];
+            L[p] = l;
+            s += l;
+            const xx = p % 24,
+              yy = (p / 24) | 0;
+            if (xx > 7 && xx < 16 && yy > 8 && yy < 24) {
+              ctr += l;
+              cn++;
+            }
+            if (prevF) df += Math.abs(l - prevF[p]);
+          }
+          motion = prevF ? df / 768 : 99;
+          prevF = L;
+          const avg = s / 768,
+            mid = ctr / cn,
+            h = $("#lum");
+          const msg =
+            avg < 55
+              ? "Too dark. Try the Light chip or face a window."
+              : avg > 90 && mid < avg * 0.6
+                ? "Backlit. Turn so the light is in front of you."
+                : "";
+          h.hidden = !msg;
+          h.textContent = msg;
+        }, 600);
+      }
+      function stopSamp() {
+        clearInterval(samp);
+        samp = null;
+        prevF = null;
+        motion = 99;
+      }
+      const still = async () => {
+        for (let i = 0; i < 8 && motion > 6; i++)
+          await new Promise((r) => setTimeout(r, 200));
+      };
+      // look & feel
+      const ACC = {
+          Blue: "#2f6bff",
+          Green: "#13875f",
+          Rose: "#d6336c",
+          Amber: "#b7791f",
+          Violet: "#7048e8",
+        },
+        FONTS = {
+          System: 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',
+          Serif: 'Georgia,"Iowan Old Style",serif',
+          Rounded:
+            'ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif',
+          Mono: 'ui-monospace,"SF Mono",Menlo,monospace',
+        };
+      function applyLook() {
+        const r = document.documentElement.style;
+        r.setProperty(
+          "--acc",
+          ACC[localStorage.getItem("accent") || "Blue"] || ACC.Blue,
+        );
+        r.setProperty(
+          "--font",
+          FONTS[localStorage.getItem("font") || "System"] || FONTS.System,
+        );
+      }
+      $("#accent").innerHTML = Object.keys(ACC)
+        .map((k) => `<option>${k}</option>`)
+        .join("");
+      $("#font").innerHTML = Object.keys(FONTS)
+        .map((k) => `<option>${k}</option>`)
+        .join("");
+      $("#accent").value = localStorage.getItem("accent") || "Blue";
+      $("#font").value = localStorage.getItem("font") || "System";
+      $("#accent").onchange = (e) => {
+        localStorage.setItem("accent", e.target.value);
+        applyLook();
+      };
+      $("#font").onchange = (e) => {
+        localStorage.setItem("font", e.target.value);
+        applyLook();
+      };
+      // letters, nudges, trash
+      $("#letSave").onclick = () => {
+        const t = $("#letText").value.trim(),
+          d = $("#letDate").value;
+        if (!t || !d || d <= fmt(new Date())) {
+          toast("Write something and pick a future date");
+          return;
+        }
+        LET.push({ id: Date.now(), open: d, text: t, read: false });
+        saveL("letters", LET);
+        $("#letText").value = "";
+        renderLetters();
+      };
+      function renderLetters() {
+        const b = $("#letList");
+        b.innerHTML = "";
+        const td = fmt(new Date());
+        [...LET]
+          .sort((a, c) => a.open.localeCompare(c.open))
+          .forEach((l) => {
+            const d = document.createElement("div");
+            d.className = "item";
+            d.textContent =
+              l.open <= td
+                ? "Opened " + nice(l.open) + ": " + l.text
+                : "Sealed until " + nice(l.open);
+            b.append(d);
+          });
+      }
+      function letterCards(box) {
+        const td = fmt(new Date());
+        LET.filter((l) => l.open <= td && !l.read).forEach((l) => {
+          const c = document.createElement("div");
+          c.className = "card";
+          c.innerHTML =
+            '<b>A letter from your past self</b><p class="note"></p>';
+          c.querySelector(".note").textContent = l.text;
+          const b = document.createElement("button");
+          b.className = "btn alt";
+          b.textContent = "Mark as read";
+          b.onclick = () => {
+            l.read = true;
+            saveL("letters", LET);
+            renderMem();
+          };
+          c.append(b);
+          box.append(c);
+        });
+        const lb = +localStorage.getItem("lastBackup") || 0;
+        if (entries.size >= 3 && Date.now() - lb > 14 * 864e5) {
+          const c = document.createElement("div");
+          c.className = "card";
+          c.textContent = lb
+            ? "It’s been " +
+              Math.floor((Date.now() - lb) / 864e5) +
+              " days since your last backup. "
+            : "You haven’t exported a backup yet. ";
+          const b = document.createElement("button");
+          b.className = "btn alt";
+          b.textContent = "Back up now";
+          b.onclick = () => setTab("settings");
+          c.append(b);
+          box.append(c);
+        }
+      }
+      function renderTrash() {
+        const b = $("#trashBox");
+        b.innerHTML = "";
+        if (!trash.length) {
+          b.innerHTML =
+            '<p class="muted">Nothing here. Deleted entries stay for 30 days.</p>';
+          return;
+        }
+        trash.forEach((e) => {
+          const d = document.createElement("div");
+          ((d.className = "item"),
+            (left = Math.max(
+              0,
+              30 - Math.floor((Date.now() - e.del) / 864e5),
+            )));
+          const s = document.createElement("span");
+          s.textContent = nice(e.date) + " (" + left + " days left)";
+          s.style.flex = "1";
+          d.append(s);
+          const r = document.createElement("button");
+          r.className = "tg";
+          r.textContent = "Restore";
+          r.onclick = async () => {
+            if (entries.has(e.date)) {
+              toast("There is already an entry on that day");
+              return;
+            }
+            const rest = { ...e };
+            delete rest.del;
+            await tx("readwrite", (st) => st.put(rest));
+            await load();
+            renderTrash();
+            toast("Restored");
+          };
+          const x = document.createElement("button");
+          x.className = "tg";
+          x.textContent = "Delete forever";
+          x.onclick = async () => {
+            await tx("readwrite", (st) => st.delete(e.date));
+            await load();
+            renderTrash();
+          };
+          d.append(r, x);
+          b.append(d);
+        });
+      }
+      // passcode
+      const sha = async (t) =>
+        [
+          ...new Uint8Array(
+            await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)),
+          ),
+        ]
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      function lockUI() {
+        document.body.classList.add("locked");
+        $("#lock").hidden = false;
+        $("#pin").value = "";
+        $("#pinErr").textContent = "";
+        setTimeout(() => $("#pin").focus(), 50);
+      }
+      $("#unlock").onclick = async () => {
+        if (
+          (await sha(localStorage.getItem("pinSalt") + $("#pin").value)) ===
+          localStorage.getItem("pinHash")
+        ) {
+          $("#lock").hidden = true;
+          document.body.classList.remove("locked");
+        } else {
+          $("#pinErr").textContent = "Wrong passcode";
+          $("#pin").value = "";
+        }
+      };
+      $("#pin").onkeydown = (e) => {
+        if (e.key === "Enter") $("#unlock").click();
+      };
+      function renderLockBtn() {
+        const on = !!localStorage.getItem("pinHash");
+        $("#setPin").textContent = on ? "Change passcode" : "Set passcode";
+        $("#rmPin").hidden = !on;
+      }
+      $("#setPin").onclick = async () => {
+        if (!(window.crypto && crypto.subtle)) {
+          toast("Passcode needs https");
+          return;
+        }
+        if (localStorage.getItem("pinHash")) {
+          const c = prompt("Enter current passcode");
+          if (
+            (await sha(localStorage.getItem("pinSalt") + c)) !==
+            localStorage.getItem("pinHash")
+          ) {
+            toast("Wrong passcode");
+            return;
+          }
+        }
+        const p = prompt("New passcode (4 to 8 digits)");
+        if (!p || !/^\d{4,8}$/.test(p)) {
+          toast("Use 4 to 8 digits");
+          return;
+        }
+        const salt = crypto.getRandomValues(new Uint32Array(2)).join("-");
+        localStorage.setItem("pinSalt", salt);
+        localStorage.setItem("pinHash", await sha(salt + p));
+        toast("Passcode set");
+        renderLockBtn();
+      };
+      $("#rmPin").onclick = async () => {
+        const c = prompt("Enter current passcode");
+        if (
+          (await sha(localStorage.getItem("pinSalt") + c)) !==
+          localStorage.getItem("pinHash")
+        ) {
+          toast("Wrong passcode");
+          return;
+        }
+        localStorage.removeItem("pinHash");
+        localStorage.removeItem("pinSalt");
+        renderLockBtn();
+        toast("Passcode removed");
+      };
+      document.addEventListener("visibilitychange", () => {
+        if (!localStorage.getItem("pinHash")) return;
+        if (document.hidden) {
+          hiddenAt = Date.now();
+          document.body.classList.add("blur");
+        } else {
+          document.body.classList.remove("blur");
+          if (Date.now() - hiddenAt > 30000) lockUI();
+        }
+      });
+      // encrypted backups + settings merge
+      async function key2(pw, salt, use) {
+        return crypto.subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+          await crypto.subtle.importKey(
+            "raw",
+            new TextEncoder().encode(pw),
+            "PBKDF2",
+            false,
+            ["deriveKey"],
+          ),
+          { name: "AES-GCM", length: 256 },
+          false,
+          use,
+        );
+      }
+      async function enc(blob, pw) {
+        const salt = crypto.getRandomValues(new Uint8Array(16)),
+          iv = crypto.getRandomValues(new Uint8Array(12)),
+          k = await key2(pw, salt, ["encrypt"]),
+          ct = await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv },
+            k,
+            await blob.arrayBuffer(),
+          );
+        return new Blob([new TextEncoder().encode("DLENC1"), salt, iv, ct]);
+      }
+      async function dec(buf, pw) {
+        const u = new Uint8Array(buf),
+          k = await key2(pw, u.slice(6, 22), ["decrypt"]);
+        return crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: u.slice(22, 34) },
+          k,
+          u.slice(34),
+        );
+      }
+      function mergeSettings(s) {
+        if (!s) return;
+        const uni = (a, b) =>
+          b.forEach((x) => {
+            if (!a.some((y) => JSON.stringify(y) === JSON.stringify(x)))
+              a.push(x);
+          });
+        if (s.tags) uni(TAGS, s.tags);
+        if (s.habits) uni(HABITS, s.habits);
+        if (s.trackers) uni(TRK, s.trackers);
+        if (s.chapters) uni(CH, s.chapters);
+        if (s.goals) uni(GOALS, s.goals);
+        if (s.letters) uni(LET, s.letters);
+        saveL("tags", TAGS);
+        saveL("habits", HABITS);
+        saveL("trackers", TRK);
+        saveL("chapters", CH);
+        saveL("goals", GOALS);
+        saveL("letters", LET);
+      }
+      // more stats: badges, goals, habits, year review, collage
+      function moreStats() {
+        const all = [...entries.values()],
+          H = '<h2 style="margin-top:24px">',
+          words = all.reduce(
+            (n, e) =>
+              n +
+              ((e.note || "").trim() ? e.note.trim().split(/\s+/).length : 0),
+            0,
+          ),
+          photos = all.filter((e) => e.photo).length,
+          tg = new Set(all.flatMap((e) => e.tags || [])).size;
+        const B = [
+          ["4 weeks logged", all.length >= 28],
+          ["100 photos", photos >= 100],
+          ["1,000 words", words >= 1000],
+          ["5 tags tried", tg >= 5],
+          ["Voice or video note", all.some((e) => e.clip)],
+          [
+            "Used every tracker",
+            TRK.length > 0 &&
+              all.some((e) => TRK.every((k) => e.t && e.t[k.n] !== undefined)),
+          ],
+          ["Starred a day", all.some((e) => e.fav)],
+        ];
+        let h =
+          H +
+          'More badges</h2><div class="tgs">' +
+          B.map(
+            ([l, v]) =>
+              `<span class="tg badge" aria-pressed="${v}">${l}</span>`,
+          ).join("") +
+          "</div>";
+        const mo = fmt(new Date()).slice(0, 7),
+          me = all.filter((e) => e.date.startsWith(mo));
+        if (GOALS.length)
+          h +=
+            H +
+            "Goals this month</h2>" +
+            GOALS.map((g) => {
+              const n = me.filter((e) => e.t && e.t[g.n] >= g.min).length;
+              return `<div style="margin:8px 0"><div class="mrow" style="grid-template-columns:1fr auto"><span>${esc(g.n)} ≥ ${g.min}</span><span>${n} of ${g.days} days</span></div><div class="bar"><i style="width:${Math.min(100, (n / g.days) * 100)}%"></i></div></div>`;
+            }).join("");
+        if (HABITS.length)
+          h +=
+            H +
+            "Habits</h2>" +
+            HABITS.map((x) => {
+              const n = all.filter((e) => (e.habits || []).includes(x)).length;
+              return `<div style="margin:8px 0"><div class="mrow" style="grid-template-columns:1fr auto"><span>${esc(x)}</span><span>${n} of ${all.length} days</span></div><div class="bar"><i style="width:${all.length ? (n / all.length) * 100 : 0}%"></i></div></div>`;
+            }).join("");
+        const ys = [...new Set(all.map((e) => e.date.slice(0, 4)))]
+          .sort()
+          .reverse();
+        h +=
+          H +
+          'Year in review</h2><div class="row"><select id="wrapY" aria-label="Year">' +
+          ys.map((y) => `<option>${y}</option>`).join("") +
+          '</select><button class="btn alt" id="wrapBtn">Show</button></div><div id="wrapOut" style="margin-top:10px"></div>';
+        h +=
+          H +
+          'Monthly collage</h2><div class="row"><input type="month" id="collM" value="' +
+          mo +
+          '" style="width:auto" aria-label="Month"><button class="btn alt" id="collBtn">Download PNG</button></div>';
+        return h;
+      }
+      function wrapped(y) {
+        const es = [...entries.values()].filter((e) => e.date.startsWith(y)),
+          o = $("#wrapOut");
+        if (!es.length) {
+          o.textContent = "No entries in " + y;
+          return;
+        }
+        const top = (f) => {
+          const c = {};
+          es.forEach((e) =>
+            (f(e) || []).forEach((t) => (c[t] = (c[t] || 0) + 1)),
+          );
+          return (
+            Object.entries(c)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 3)
+              .map((x) => x[0] + " (" + x[1] + ")")
+              .join(", ") || "none"
+          );
+        };
+        const m = es.filter((e) => e.mood),
+          avg = m.length
+            ? (m.reduce((s, e) => s + e.mood, 0) / m.length).toFixed(1)
+            : "–";
+        let run = 0,
+          best = 0,
+          prev = null;
+        es.map((e) => dn(e.date))
+          .sort((a, b) => a - b)
+          .forEach((n) => {
+            run = prev !== null && n - prev === 1 ? run + 1 : 1;
+            prev = n;
+            best = Math.max(best, run);
+          });
+        o.innerHTML = `<div class="stats"><div class="stat"><b>${es.length}</b><span>entries in ${y}</span></div><div class="stat"><b>${best}</b><span>day best streak</span></div><div class="stat"><b>${avg}</b><span>average mood</span></div><div class="stat"><b>${es.filter((e) => e.photo).length}</b><span>photos</span></div></div><p>Top feelings: ${esc(top((e) => e.feels))}</p><p>Top tags: ${esc(top((e) => e.tags))}</p><div class="strip" style="flex-wrap:wrap;overflow:visible"></div>`;
+        const g = o.querySelector(".strip");
+        es.filter((e) => e.photo)
+          .slice(0, 60)
+          .forEach((e) => {
+            const i = new Image();
+            i.src = photoUrl(e);
+            i.alt = nice(e.date);
+            i.loading = "lazy";
+            g.append(i);
+          });
+      }
+      async function collage(ym) {
+        const es = [...entries.values()]
+          .filter((e) => e.photo && e.date.startsWith(ym))
+          .sort((a, b) => a.date.localeCompare(b.date));
+        if (!es.length) {
+          toast("No photos that month");
+          return;
+        }
+        const cols = Math.min(5, es.length),
+          rows = Math.ceil(es.length / cols),
+          cw = 240,
+          ch = 320,
+          c = document.createElement("canvas");
+        c.width = cols * cw;
+        c.height = rows * ch + 60;
+        const x = c.getContext("2d");
+        x.fillStyle = "#111";
+        x.fillRect(0, 0, c.width, c.height);
+        x.fillStyle = "#fff";
+        x.font = "28px system-ui,sans-serif";
+        x.fillText(
+          parse(ym + "-01").toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric",
+          }),
+          16,
+          40,
+        );
+        for (let i = 0; i < es.length; i++) {
+          const b = await createImageBitmap(es[i].photo),
+            px = (i % cols) * cw,
+            py = 60 + Math.floor(i / cols) * ch,
+            sc = Math.max(cw / b.width, ch / b.height),
+            w = b.width * sc,
+            h = b.height * sc;
+          x.save();
+          x.beginPath();
+          x.rect(px, py, cw, ch);
+          x.clip();
+          x.drawImage(b, px + (cw - w) / 2, py + (ch - h) / 2, w, h);
+          x.restore();
+          x.fillStyle = "rgba(0,0,0,.55)";
+          x.fillRect(px, py + ch - 30, cw, 30);
+          x.fillStyle = "#fff";
+          x.font = "18px system-ui,sans-serif";
+          x.fillText(
+            es[i].date.slice(8) +
+              (es[i].mood ? "  " + MOODS[es[i].mood - 1] : ""),
+            px + 10,
+            py + ch - 9,
+          );
+        }
+        c.toBlob((bl) => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(bl);
+          a.download = "collage-" + ym + ".png";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }, "image/png");
+      }
+      function wireStrip() {
+        const R = $("#cmpR");
+        if (R) {
+          R.insertAdjacentHTML(
+            "afterend",
+            '<label style="display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="blend"> Blend instead of split</label><div class="strip" id="cmpStrip"></div>',
+          );
+          const A = $("#cmpA"),
+            B = $("#cmpB"),
+            upd = () => {
+              $("#cmpImgA").src = photoUrl(entries.get(A.value));
+              $("#cmpImgB").src = photoUrl(entries.get(B.value));
+              const v = R.value,
+                bl = $("#blend").checked,
+                a = $("#cmpImgA").style;
+              a.clipPath = bl ? "none" : `inset(0 ${100 - v}% 0 0)`;
+              a.opacity = bl ? (100 - v) / 100 : 1;
+            };
+          A.onchange = B.onchange = R.oninput = $("#blend").onchange = upd;
+          upd();
+          const S = $("#cmpStrip");
+          [...entries.values()]
+            .filter((e) => e.photo)
+            .sort((a, b) => a.date.localeCompare(b.date))
+            .forEach((e) => {
+              const i = new Image();
+              i.src = photoUrl(e);
+              i.alt = nice(e.date);
+              i.loading = "lazy";
+              i.onclick = () => {
+                B.value = e.date;
+                upd();
+              };
+              S.append(i);
+            });
+        }
+        $("#wrapBtn").onclick = () => wrapped($("#wrapY").value);
+        $("#collBtn").onclick = () =>
+          collage($("#collM").value || fmt(new Date()).slice(0, 7));
+      }
+
       /* ---------- start ---------- */
       (async () => {
         db = await openDB();
@@ -2627,6 +3869,10 @@
         fillForm();
         setTab("today");
         if (!hasCam) $("#camHint").hidden = false;
+        applyLook();
+        if (localStorage.getItem("pinHash")) lockUI();
+        if ("serviceWorker" in navigator)
+          navigator.serviceWorker.register("sw.js").catch(() => {});
       })();
     </script>
   </body>
