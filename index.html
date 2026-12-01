@@ -337,8 +337,8 @@
       }
       .viewfinder {
         position: relative;
-        width: min(100vw, calc((100dvh - 210px) * 0.75));
-        aspect-ratio: 3/4;
+        width: min(100vw, calc((100dvh - 260px) * var(--ar, 0.75)));
+        aspect-ratio: var(--ar, 0.75);
         overflow: hidden;
         background: #111;
       }
@@ -488,6 +488,105 @@
         --acc-ink: #fff;
         color-scheme: light;
       }
+      .zoomWrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .burst {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        padding: 8px;
+        z-index: 2;
+      }
+      .burst img {
+        width: 32%;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .cam.lit {
+        background: #fff3df;
+      }
+      .cam.lit .chip {
+        color: #000;
+        background: rgba(0, 0, 0, 0.08);
+        border-color: rgba(0, 0, 0, 0.3);
+      }
+      .cam.lit .chip[aria-pressed="true"] {
+        background: #000;
+        color: #fff;
+      }
+      .cam.lit .shutter {
+        border-color: #000;
+        background: rgba(0, 0, 0, 0.15);
+      }
+      .tgs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tg {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .tg[aria-pressed="true"] {
+        background: var(--acc);
+        color: var(--acc-ink);
+        border-color: transparent;
+      }
+      .badge {
+        cursor: default;
+        opacity: 0.4;
+      }
+      .badge[aria-pressed="true"] {
+        opacity: 1;
+      }
+      #trk {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      #trk input,
+      #ans {
+        width: 100%;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+      }
+      #ans {
+        flex: 1;
+        min-width: 0;
+        padding: 10px;
+      }
+      .cmp {
+        position: relative;
+        aspect-ratio: 3/4;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #000;
+      }
+      .cmp img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      details summary {
+        cursor: pointer;
+      }
       [hidden] {
         display: none !important;
       }
@@ -535,18 +634,54 @@
           photo&rdquo; still works, and &ldquo;Flip photo&rdquo; mirrors it.
         </p>
         <input type="file" id="file" accept="image/*" hidden />
+        <details style="margin-top: 10px">
+          <summary class="muted">Adjust photo</summary>
+          <label for="adjB">Brightness</label
+          ><input type="range" id="adjB" min="70" max="140" value="100" />
+          <label for="adjC">Contrast</label
+          ><input type="range" id="adjC" min="70" max="140" value="100" />
+          <label for="adjW">Warmth</label
+          ><input type="range" id="adjW" min="0" max="40" value="0" />
+        </details>
         <label>How are you feeling?</label>
         <div class="moods" id="moods"></div>
+        <label>Feelings <span class="muted">(pick any)</span></label>
+        <div class="tgs" id="feels"></div>
+        <label>Tags</label>
+        <div class="tgs" id="tags"></div>
+        <label>Trackers</label>
+        <div id="trk"></div>
+        <label for="ans" id="promptQ"></label>
+        <div class="row">
+          <input type="text" id="ans" /><button
+            class="btn alt"
+            id="newPrompt"
+            type="button"
+          >
+            Another
+          </button>
+        </div>
         <label for="note">Notes</label>
         <textarea
           id="note"
           placeholder="Write as little or as much as you like"
         ></textarea>
+        <div class="muted" id="wc"></div>
+        <label>Voice note or short video</label>
+        <div class="row">
+          <button class="btn alt" id="recA" type="button">Record voice</button
+          ><button class="btn alt" id="recV" type="button">
+            Record 5s video</button
+          ><button class="btn" id="recStop" type="button" hidden>Stop</button
+          ><button class="btn alt" id="recDel" type="button">Remove</button>
+        </div>
+        <div id="clipBox" style="margin-top: 8px"></div>
         <div class="row" style="margin-top: 16px">
           <button class="btn" id="save">Save entry</button>
           <button class="btn alt" id="clearPhoto">Remove photo</button>
         </div>
         <p class="muted" id="saveHint"></p>
+        <div id="mem"></div>
       </section>
 
       <section id="tab-cal" hidden>
@@ -622,6 +757,30 @@
           >
           <span class="muted" id="playCount"></span>
         </div>
+        <div class="row" style="margin-top: 8px">
+          <select id="filt" style="width: auto" aria-label="Filter"></select>
+          <label
+            style="
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin: 0;
+              font-weight: 400;
+            "
+            ><input type="checkbox" id="ovMood" /> Mood border</label
+          >
+          <label
+            style="
+              display: flex;
+              gap: 6px;
+              align-items: center;
+              margin: 0;
+              font-weight: 400;
+            "
+            ><input type="checkbox" id="ovCap" /> Caption</label
+          >
+          <button class="btn alt" id="expVid">Export video</button>
+        </div>
       </section>
 
       <section id="tab-backup" hidden>
@@ -651,6 +810,8 @@
         </select>
         <h2 style="margin-top: 28px">Storage used by photos</h2>
         <div id="storeBody"></div>
+        <h2 style="margin-top: 28px">Trackers and tags</h2>
+        <div id="cfg"></div>
         <h2 style="margin-top: 28px">Clear all data</h2>
         <p class="muted">
           Permanently deletes every entry and photo from this browser. Export a
@@ -668,12 +829,16 @@
         </button>
         <button class="chip" id="gMirror" aria-pressed="false">Mirror</button>
         <button class="chip" id="gTimer">Timer: off</button>
+        <button class="chip" id="gBurst" aria-pressed="false">Burst</button>
+        <button class="chip" id="gLight" aria-pressed="false">Light</button>
+        <button class="chip" id="gFrame">Frame 3:4</button>
       </div>
       <div class="viewfinder">
         <video id="vid" playsinline muted></video>
         <img class="ghost" id="ghost" alt="" hidden />
         <div class="count" id="count" hidden></div>
         <div class="zoomWrap">
+          <div class="row" id="lens" style="gap: 6px"></div>
           <input
             type="range"
             id="zoom"
@@ -702,6 +867,7 @@
           </g>
         </svg>
       </div>
+      <div class="burst" id="burst" hidden></div>
       <div class="camBar">
         <button class="chip" id="camClose">Cancel</button>
         <button class="shutter" id="shutter" aria-label="Take photo"></button>
@@ -796,7 +962,10 @@
         if (name === "play") initPlay();
         if (name === "backup") renderStats();
         if (name === "stats") renderStatsTab();
-        if (name === "settings") renderSettings();
+        if (name === "settings") {
+          renderSettings();
+          renderCfg();
+        }
         if (name === "today") renderBanner();
       }
       document
@@ -823,14 +992,34 @@
         });
       }
       function fillForm() {
-        const e = entries.get($("#date").value);
+        const dt = $("#date").value,
+          e = entries.get(dt),
+          d = store("draft:" + dt, null);
         pending = undefined;
+        clip = undefined;
+        adj = { b: 100, c: 100, w: 0 };
+        $("#adjB").value = 100;
+        $("#adjC").value = 100;
+        $("#adjW").value = 0;
         mood = e ? e.mood || 0 : 0;
-        $("#note").value = e ? e.note || "" : "";
+        feels = new Set(e ? e.feels || [] : []);
+        tagsSel = new Set(e ? e.tags || [] : []);
+        curT = e ? e.t || {} : {};
+        $("#note").value = d ? d.note : e ? e.note || "" : "";
+        $("#ans").value = d ? d.ans : e ? e.ans || "" : "";
         paintMoods();
+        renderChips();
+        showClip();
+        setPrompt();
+        wc();
         showPreview(e && e.photo ? photoUrl(e) : null);
-        $("#saveHint").textContent = e ? "Editing the entry for this day." : "";
+        $("#saveHint").textContent = d
+          ? "Restored your unsaved draft."
+          : e
+            ? "Editing the entry for this day."
+            : "";
         renderBanner();
+        renderMem();
       }
       function showPreview(u) {
         const d = $("#drop");
@@ -839,6 +1028,7 @@
           const i = new Image();
           i.src = u;
           i.alt = "Selected photo";
+          i.style.filter = cssFilter();
           d.append(i);
         } else {
           const s = document.createElement("span");
@@ -900,13 +1090,14 @@
           stream = await navigator.mediaDevices.getUserMedia({
             video: {
               facingMode: facing,
-              width: { ideal: 1440 },
-              height: { ideal: 1920 },
+              width: { ideal: 1920 },
+              height: { ideal: 1440 },
             },
             audio: false,
           });
           vid.srcObject = stream;
           await vid.play();
+          setupZoom();
           paintGuides();
         } catch {
           toast("Camera blocked or unavailable");
@@ -928,27 +1119,96 @@
           return;
         }
         zoom = 1;
-        $("#zoom").value = 1;
-        document.querySelector(".viewfinder").style.setProperty("--z", 1);
+        paintOpts();
         $("#cam").hidden = false;
         paintGuides();
         await startStream();
       }
-      async function snap() {
+      const AR = { "3:4": 0.75, "1:1": 1, "4:3": 4 / 3 };
+      let frame = localStorage.getItem("frame") || "3:4",
+        burst = false,
+        lit = false,
+        hw = null,
+        track = null;
+      const VF = () => document.querySelector(".viewfinder");
+      function setupZoom() {
+        track = stream.getVideoTracks()[0];
+        const c = track.getCapabilities ? track.getCapabilities() : {};
+        hw = c.zoom ? { min: c.zoom.min, max: Math.min(c.zoom.max, 5) } : null;
+        const z = $("#zoom"),
+          lo = hw ? hw.min : 1,
+          hi = hw ? hw.max : 3;
+        z.min = lo;
+        z.max = hi;
+        z.step = 0.1;
+        zoom = Math.min(Math.max(1, lo), hi);
+        z.value = zoom;
+        applyZoom();
+        const L = $("#lens");
+        L.innerHTML = "";
+        [0.5, 1, 2]
+          .filter((v) => v >= lo && v <= hi)
+          .forEach((v) => {
+            const b = document.createElement("button");
+            b.className = "chip";
+            b.textContent = v + "x";
+            b.onclick = () => {
+              zoom = v;
+              z.value = v;
+              applyZoom();
+            };
+            L.append(b);
+          });
+      }
+      function applyZoom() {
+        if (hw) {
+          track
+            .applyConstraints({ advanced: [{ zoom: zoom }] })
+            .catch(() => {});
+          VF().style.setProperty("--z", 1);
+        } else VF().style.setProperty("--z", zoom);
+      }
+      function paintOpts() {
+        $("#gFrame").textContent = "Frame " + frame;
+        $("#gBurst").setAttribute("aria-pressed", burst);
+        $("#gLight").setAttribute("aria-pressed", lit);
+        $("#cam").classList.toggle("lit", lit);
+        VF().style.setProperty("--ar", AR[frame]);
+      }
+      $("#gFrame").onclick = () => {
+        frame = frame === "3:4" ? "1:1" : frame === "1:1" ? "4:3" : "3:4";
+        localStorage.setItem("frame", frame);
+        paintOpts();
+      };
+      $("#gBurst").onclick = () => {
+        burst = !burst;
+        paintOpts();
+      };
+      $("#gLight").onclick = () => {
+        lit = !lit;
+        paintOpts();
+      };
+      VF().onclick = (e) => {
+        if (!e.target.closest(".zoomWrap")) $("#shutter").click();
+      };
+      async function grab() {
         const vw = vid.videoWidth,
           vh = vid.videoHeight;
-        if (!vw) return;
+        if (!vw) return null;
+        const ar = AR[frame];
         let cw = vw,
-          ch = (vw * 4) / 3;
+          ch = vw / ar;
         if (ch > vh) {
           ch = vh;
-          cw = (vh * 3) / 4;
+          cw = vh * ar;
         }
-        cw /= zoom;
-        ch /= zoom; // centre-crop to 3:4 like the viewfinder
+        if (!hw) {
+          cw /= zoom;
+          ch /= zoom;
+        }
         const sx = (vw - cw) / 2,
           sy = (vh - ch) / 2,
-          sc = Math.min(1, 1280 / ch),
+          sc = Math.min(1, 1280 / Math.max(cw, ch)),
           w = Math.round(cw * sc),
           h = Math.round(ch * sc);
         const c = document.createElement("canvas");
@@ -958,18 +1218,48 @@
         if (facing === "user" && mirrorSave) {
           x.translate(w, 0);
           x.scale(-1, 1);
-        } // saved photo matches what you saw
+        }
         x.drawImage(vid, sx, sy, cw, ch, 0, 0, w, h);
-        pending = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
-        showPreview(URL.createObjectURL(pending));
+        return new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+      }
+      function finish(b) {
+        pending = b;
+        showPreview(URL.createObjectURL(b));
         closeCam();
+      }
+      async function go() {
+        if (!burst) {
+          const b = await grab();
+          if (b) finish(b);
+          return;
+        }
+        const shots = [];
+        for (let i = 0; i < 3; i++) {
+          const b = await grab();
+          if (b) shots.push(b);
+          await new Promise((r) => setTimeout(r, 350));
+        }
+        const box = $("#burst");
+        box.innerHTML =
+          '<p style="width:100%;color:#fff;text-align:center;margin:0">Tap the best one</p>';
+        box.hidden = false;
+        shots.forEach((b) => {
+          const i = new Image();
+          i.src = URL.createObjectURL(b);
+          i.alt = "Burst shot";
+          i.onclick = () => {
+            box.hidden = true;
+            finish(b);
+          };
+          box.append(i);
+        });
       }
       let zoom = 1,
         timerSec = 0,
         counting = false;
       $("#zoom").oninput = (e) => {
         zoom = +e.target.value;
-        document.querySelector(".viewfinder").style.setProperty("--z", zoom);
+        applyZoom();
       };
       $("#gTimer").onclick = () => {
         timerSec = timerSec === 0 ? 3 : timerSec === 3 ? 10 : 0;
@@ -994,7 +1284,7 @@
           c.hidden = true;
           counting = false;
         }
-        snap();
+        go();
       };
       $("#camClose").onclick = closeCam;
       $("#camSwitch").onclick = () => {
@@ -1053,18 +1343,57 @@
       $("#save").onclick = async () => {
         const date = $("#date").value,
           ex = entries.get(date),
-          note = $("#note").value.trim();
-        const photo = pending !== undefined ? pending : ex ? ex.photo : null;
-        if (!photo && !note && !mood) {
-          toast("Add a photo, note, or mood first");
+          note = $("#note").value.trim(),
+          ans = $("#ans").value.trim();
+        let photo = pending !== undefined ? pending : ex ? ex.photo : null;
+        const t = {};
+        document.querySelectorAll("#trk input").forEach((i) => {
+          if (i.value !== "") t[i.dataset.n] = +i.value;
+        });
+        const c = clip !== undefined ? clip : ex ? ex.clip : null,
+          ck = clip !== undefined ? clipKind : ex ? ex.ck : null,
+          fe = [...feels],
+          tg = [...tagsSel];
+        if (
+          !photo &&
+          !note &&
+          !mood &&
+          !c &&
+          !fe.length &&
+          !tg.length &&
+          !ans &&
+          !Object.keys(t).length
+        ) {
+          toast("Add something first");
           return;
         }
+        if (photo && (adj.b !== 100 || adj.c !== 100 || adj.w))
+          photo = await bake(photo);
         await tx("readwrite", (s) =>
-          s.put({ date, mood, note, photo, updated: Date.now() }),
+          s.put({
+            date,
+            mood,
+            note,
+            ans,
+            q: ans ? $("#promptQ").textContent : "",
+            photo,
+            clip: c || null,
+            ck,
+            feels: fe,
+            tags: tg,
+            t,
+            updated: Date.now(),
+          }),
         );
+        localStorage.removeItem("draft:" + date);
         await load();
         fillForm();
-        toast("Saved");
+        const { cur } = streaks();
+        toast(
+          [7, 30, 100, 365].includes(cur)
+            ? cur + "-day streak! Saved"
+            : "Saved",
+        );
         if (navigator.storage && navigator.storage.persist)
           navigator.storage.persist();
       };
@@ -1142,6 +1471,16 @@
             i.alt = "Photo from " + nice(selected);
             c.append(i);
           }
+          if (e.clip) {
+            const m = document.createElement(
+              e.ck === "video" ? "video" : "audio",
+            );
+            m.controls = true;
+            m.playsInline = true;
+            m.src = URL.createObjectURL(e.clip);
+            m.style.cssText = "width:100%;margin-bottom:10px";
+            c.append(m);
+          }
           if (e.mood) {
             const p = document.createElement("p");
             p.style.margin = "0";
@@ -1153,6 +1492,23 @@
             const p = document.createElement("p");
             p.className = "note";
             p.textContent = e.note;
+            c.append(p);
+          }
+          const x = [
+            ...(e.feels || []),
+            ...(e.tags || []).map((t) => "#" + t),
+            ...Object.entries(e.t || {}).map(([k, v]) => k + " " + v),
+          ];
+          if (x.length) {
+            const p = document.createElement("p");
+            p.className = "muted";
+            p.textContent = x.join(", ");
+            c.append(p);
+          }
+          if (e.ans) {
+            const p = document.createElement("p");
+            p.className = "note";
+            p.textContent = (e.q ? e.q + " " : "") + e.ans;
             c.append(p);
           }
         }
@@ -1194,10 +1550,11 @@
 
       /* ---------- timelapse ---------- */
       function initPlay() {
+        fillFilt();
         const days = +$("#range").value,
           cut = days ? fmt(new Date(Date.now() - days * 864e5)) : "";
         reel = [...entries.values()]
-          .filter((e) => e.photo && e.date >= cut)
+          .filter((e) => e.photo && e.date >= cut && passFilt(e))
           .sort((a, b) => a.date.localeCompare(b.date));
         const has = reel.length > 0;
         $("#playImg").hidden = !has;
@@ -1210,10 +1567,18 @@
       }
       function show(i) {
         idx = i;
-        const e = reel[i];
+        const e = reel[i],
+          st = document.querySelector(".stage");
         $("#playImg").src = photoUrl(e);
         $("#playImg").alt = "Photo from " + nice(e.date);
-        $("#stamp").textContent = nice(e.date);
+        st.style.outline =
+          $("#ovMood").checked && e.mood
+            ? `8px solid var(--m${e.mood})`
+            : "none";
+        st.style.outlineOffset = "-8px";
+        $("#stamp").textContent =
+          nice(e.date) +
+          ($("#ovCap").checked && e.note ? ": " + e.note.slice(0, 70) : "");
         $("#scrub").value = i;
       }
       function stop() {
@@ -1242,9 +1607,12 @@
           start();
         }
       };
-      $("#range").onchange = () => {
+      $("#range").onchange = $("#filt").onchange = () => {
         stop();
         initPlay();
+      };
+      $("#ovMood").onchange = $("#ovCap").onchange = () => {
+        if (reel.length) show(idx);
       };
       $("#scrub").oninput = (e) => show(+e.target.value);
 
@@ -1362,11 +1730,27 @@
               name: pf,
               data: new Uint8Array(await e.photo.arrayBuffer()),
             });
+          let cf = null;
+          if (e.clip) {
+            cf = `clips/${e.date}.${e.ck === "video" ? "mp4" : "m4a"}`;
+            files.push({
+              name: cf,
+              data: new Uint8Array(await e.clip.arrayBuffer()),
+            });
+          }
           meta.push({
             date: e.date,
             mood: e.mood || null,
             note: e.note || "",
             photo: pf,
+            clip: cf,
+            ck: e.ck || null,
+            ctype: e.clip ? e.clip.type : null,
+            feels: e.feels || [],
+            tags: e.tags || [],
+            t: e.t || {},
+            ans: e.ans || "",
+            q: e.q || "",
             updated: e.updated,
           });
         }
@@ -1406,12 +1790,23 @@
               m.photo && z[m.photo]
                 ? new Blob([z[m.photo]], { type: "image/jpeg" })
                 : null;
+            const clipB =
+              m.clip && z[m.clip]
+                ? new Blob([z[m.clip]], { type: m.ctype || "video/mp4" })
+                : null;
             await tx("readwrite", (s) =>
               s.put({
                 date: m.date,
                 mood: m.mood || 0,
                 note: m.note || "",
+                ans: m.ans || "",
+                q: m.q || "",
                 photo,
+                clip: clipB,
+                ck: m.ck || null,
+                feels: m.feels || [],
+                tags: m.tags || [],
+                t: m.t || {},
                 updated: m.updated || Date.now(),
               }),
             );
@@ -1564,7 +1959,9 @@
             fig(l, "Latest photo") +
             "</div>";
         }
+        h += extraStats();
         b.innerHTML = h;
+        wireCmp();
       }
       function renderSettings() {
         $("#theme").value = localStorage.getItem("theme") || "system";
@@ -1654,6 +2051,572 @@
           box.append(b);
         });
       };
+
+      /* ---------- entry extras: feelings, tags, trackers, prompts, drafts, clips, memories ---------- */
+      const FEELS = [
+        "Calm",
+        "Happy",
+        "Energized",
+        "Grateful",
+        "Proud",
+        "Tired",
+        "Anxious",
+        "Stressed",
+        "Sad",
+        "Irritable",
+      ];
+      const store = (k, d) => {
+        try {
+          return JSON.parse(localStorage.getItem(k)) || d;
+        } catch {
+          return d;
+        }
+      };
+      const saveL = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      let TAGS = store("tags", [
+          "sick",
+          "workout",
+          "travel",
+          "period",
+          "social",
+        ]),
+        TRK = store("trackers", [
+          { n: "Sleep", u: "h" },
+          { n: "Water", u: "cups" },
+          { n: "Energy", u: "/5" },
+          { n: "Weight", u: "" },
+        ]);
+      let feels = new Set(),
+        tagsSel = new Set(),
+        curT = {},
+        clip,
+        clipKind,
+        adj = { b: 100, c: 100, w: 0 },
+        promptShift = 0;
+      const PROMPTS = [
+        "What made you smile today?",
+        "What are you proud of this week?",
+        "What drained your energy today?",
+        "Who did you talk to today?",
+        "What are you looking forward to?",
+        "What did your body need today?",
+        "What is on your mind right now?",
+        "What went better than expected?",
+        "What would you tell yesterday’s you?",
+        "What are you grateful for?",
+        "What did you learn today?",
+        "What would make tomorrow good?",
+      ];
+      const cssFilter = () =>
+        `brightness(${adj.b}%) contrast(${adj.c}%) sepia(${adj.w}%)`;
+      ["B", "C", "W"].forEach(
+        (k) =>
+          ($("#adj" + k).oninput = (e) => {
+            adj[k.toLowerCase()] = +e.target.value;
+            const i = $("#drop img");
+            if (i) i.style.filter = cssFilter();
+          }),
+      );
+      async function bake(b) {
+        const bmp = await createImageBitmap(b),
+          c = document.createElement("canvas");
+        c.width = bmp.width;
+        c.height = bmp.height;
+        const x = c.getContext("2d");
+        x.filter = cssFilter();
+        x.drawImage(bmp, 0, 0);
+        return new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+      }
+      function renderChips() {
+        const mk = (box, items, set) => {
+          box.innerHTML = "";
+          items.forEach((t) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "tg";
+            b.textContent = t;
+            b.setAttribute("aria-pressed", set.has(t));
+            b.onclick = () => {
+              set.has(t) ? set.delete(t) : set.add(t);
+              b.setAttribute("aria-pressed", set.has(t));
+            };
+            box.append(b);
+          });
+        };
+        mk($("#feels"), FEELS, feels);
+        mk($("#tags"), TAGS, tagsSel);
+        $("#trk").innerHTML = "";
+        TRK.forEach((k) => {
+          const l = document.createElement("label");
+          l.style.cssText = "margin:0;font-weight:400;font-size:14px";
+          l.textContent = k.n + (k.u ? " (" + k.u + ")" : "");
+          const i = document.createElement("input");
+          i.type = "number";
+          i.step = "any";
+          i.dataset.n = k.n;
+          i.value = curT[k.n] ?? "";
+          l.append(i);
+          $("#trk").append(l);
+        });
+      }
+      function renderCfg() {
+        const b = $("#cfg");
+        b.innerHTML = "";
+        const sec = (title, items, label, rm, add) => {
+          const h = document.createElement("p");
+          h.style.marginBottom = "6px";
+          h.textContent = title;
+          b.append(h);
+          const w = document.createElement("div");
+          w.className = "tgs";
+          items.forEach((it, i) => {
+            const x = document.createElement("button");
+            x.className = "tg";
+            x.textContent = label(it) + " ×";
+            x.setAttribute("aria-label", "Remove " + label(it));
+            x.onclick = () => {
+              rm(i);
+              renderCfg();
+            };
+            w.append(x);
+          });
+          const a = document.createElement("button");
+          a.className = "tg";
+          a.textContent = "+ Add";
+          a.onclick = () => {
+            add();
+            renderCfg();
+          };
+          w.append(a);
+          b.append(w);
+        };
+        sec(
+          "Trackers",
+          TRK,
+          (k) => k.n + (k.u ? " (" + k.u + ")" : ""),
+          (i) => {
+            TRK.splice(i, 1);
+            saveL("trackers", TRK);
+          },
+          () => {
+            const n = prompt("Tracker name (for example Steps)");
+            if (n) {
+              TRK.push({
+                n: n.trim(),
+                u: (prompt("Unit, optional") || "").trim(),
+              });
+              saveL("trackers", TRK);
+            }
+          },
+        );
+        sec(
+          "Tags",
+          TAGS,
+          (t) => t,
+          (i) => {
+            TAGS.splice(i, 1);
+            saveL("tags", TAGS);
+          },
+          () => {
+            const n = prompt("New tag");
+            if (n) {
+              TAGS.push(n.trim().toLowerCase());
+              saveL("tags", TAGS);
+            }
+          },
+        );
+      }
+      function setPrompt() {
+        $("#promptQ").textContent =
+          PROMPTS[(dn($("#date").value) + promptShift) % PROMPTS.length];
+      }
+      $("#newPrompt").onclick = () => {
+        promptShift++;
+        setPrompt();
+      };
+      function wc() {
+        const v = $("#note").value.trim();
+        $("#wc").textContent = (v ? v.split(/\s+/).length : 0) + " words";
+      }
+      const draft = () => {
+        wc();
+        localStorage.setItem(
+          "draft:" + $("#date").value,
+          JSON.stringify({ note: $("#note").value, ans: $("#ans").value }),
+        );
+      };
+      $("#note").oninput = $("#ans").oninput = draft;
+      let rec = null;
+      async function record(kind) {
+        if (!hasCam || !window.MediaRecorder) {
+          toast("Recording needs https and a supported browser");
+          return;
+        }
+        try {
+          const st = await navigator.mediaDevices.getUserMedia(
+            kind === "video"
+              ? { video: { facingMode: "user" }, audio: true }
+              : { audio: true },
+          );
+          const ch = [],
+            r = new MediaRecorder(st);
+          rec = r;
+          r.ondataavailable = (e) => ch.push(e.data);
+          r.onstop = () => {
+            st.getTracks().forEach((t) => t.stop());
+            clip = new Blob(ch, {
+              type:
+                r.mimeType || (kind === "video" ? "video/mp4" : "audio/mp4"),
+            });
+            clipKind = kind;
+            rec = null;
+            $("#recStop").hidden = true;
+            showClip();
+          };
+          r.start();
+          $("#recStop").hidden = false;
+          toast(
+            kind === "video"
+              ? "Recording 5 seconds"
+              : "Recording. Tap Stop when done",
+          );
+          setTimeout(
+            () => {
+              if (rec === r) r.stop();
+            },
+            kind === "video" ? 5000 : 120000,
+          );
+        } catch {
+          toast("Microphone or camera blocked");
+        }
+      }
+      $("#recA").onclick = () => record("audio");
+      $("#recV").onclick = () => record("video");
+      $("#recStop").onclick = () => {
+        if (rec) rec.stop();
+      };
+      $("#recDel").onclick = () => {
+        clip = null;
+        showClip();
+      };
+      function showClip() {
+        const b = $("#clipBox");
+        b.innerHTML = "";
+        const ex = entries.get($("#date").value),
+          c = clip !== undefined ? clip : ex && ex.clip,
+          k = clip !== undefined ? clipKind : ex && ex.ck;
+        if (!c) return;
+        const m = document.createElement(k === "video" ? "video" : "audio");
+        m.controls = true;
+        m.playsInline = true;
+        m.src = URL.createObjectURL(c);
+        m.style.width = "100%";
+        b.append(m);
+      }
+      function renderMem() {
+        const box = $("#mem");
+        box.innerHTML = "";
+        const d = parse($("#date").value),
+          found = [];
+        [
+          [1, "1 month ago"],
+          [3, "3 months ago"],
+          [6, "6 months ago"],
+          [12, "1 year ago"],
+        ].forEach(([k, l]) => {
+          const key = fmt(
+              new Date(d.getFullYear(), d.getMonth() - k, d.getDate()),
+            ),
+            e = entries.get(key);
+          if (e) found.push([l, key, e]);
+        });
+        if (!found.length) return;
+        const h = document.createElement("h2");
+        h.textContent = "On this day";
+        h.style.marginTop = "24px";
+        box.append(h);
+        const w = document.createElement("div");
+        w.className = "pair";
+        found.forEach(([l, key, e]) => {
+          const b = document.createElement("button");
+          b.className = "res";
+          b.style.margin = "0";
+          if (e.photo) {
+            const i = new Image();
+            i.src = photoUrl(e);
+            i.alt = l;
+            i.style.cssText =
+              "width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block;margin-bottom:6px";
+            b.append(i);
+          }
+          const s = document.createElement("span");
+          s.className = "muted";
+          s.textContent = l + (e.note ? ": " + e.note.slice(0, 60) : "");
+          b.append(s);
+          b.onclick = () => {
+            selected = key;
+            month = parse(key);
+            setTab("cal");
+          };
+          w.append(b);
+        });
+        box.append(w);
+      }
+
+      /* ---------- timelapse filter + video export ---------- */
+      function fillFilt() {
+        const f = $("#filt"),
+          v = f.value || "all";
+        f.innerHTML =
+          '<option value="all">All days</option>' +
+          MOODS.map(
+            (m, i) => `<option value="m${i + 1}">Mood: ${m}</option>`,
+          ).join("") +
+          TAGS.map((t) => `<option value="t${t}">Tag: ${t}</option>`).join("");
+        f.value = v;
+        if (f.value !== v) f.value = "all";
+      }
+      const passFilt = (e) => {
+        const v = $("#filt").value;
+        return (
+          v === "all" ||
+          (v[0] === "m"
+            ? e.mood === +v[1]
+            : (e.tags || []).includes(v.slice(1)))
+        );
+      };
+      $("#expVid").onclick = async () => {
+        if (!reel.length || !window.MediaRecorder) {
+          toast("Nothing to export, or video export is unsupported here");
+          return;
+        }
+        toast("Rendering video. Keep this tab open");
+        const W = 720,
+          H = 960,
+          c = document.createElement("canvas");
+        c.width = W;
+        c.height = H;
+        const x = c.getContext("2d"),
+          COL = ["#b5524a", "#c98a4b", "#9a9a78", "#5f9c8a", "#2f7a9c"];
+        const bm = await Promise.all(
+          reel.map((e) => createImageBitmap(e.photo)),
+        );
+        const hold = +$("#speed").value,
+          fade = Math.min(hold * 0.4, 150),
+          r = new MediaRecorder(c.captureStream(30)),
+          ch = [];
+        r.ondataavailable = (e) => ch.push(e.data);
+        const done = new Promise((res) => (r.onstop = res));
+        r.start();
+        const draw = (b, a) => {
+          x.globalAlpha = a;
+          const s = Math.max(W / b.width, H / b.height),
+            w = b.width * s,
+            h = b.height * s;
+          x.drawImage(b, (W - w) / 2, (H - h) / 2, w, h);
+        };
+        const t0 = performance.now(),
+          total = hold * reel.length;
+        await new Promise((res) => {
+          const f = (now) => {
+            const t = now - t0;
+            if (t >= total) {
+              res();
+              return;
+            }
+            const i = Math.floor(t / hold),
+              dt = t - i * hold,
+              e = reel[i];
+            x.globalAlpha = 1;
+            x.fillStyle = "#000";
+            x.fillRect(0, 0, W, H);
+            if (i > 0 && dt < fade) {
+              draw(bm[i - 1], 1);
+              draw(bm[i], dt / fade);
+            } else draw(bm[i], 1);
+            x.globalAlpha = 1;
+            if ($("#ovMood").checked && e.mood) {
+              x.strokeStyle = COL[e.mood - 1];
+              x.lineWidth = 24;
+              x.strokeRect(0, 0, W, H);
+            }
+            const txt =
+              nice(e.date) +
+              ($("#ovCap").checked && e.note ? ": " + e.note.slice(0, 40) : "");
+            x.font = "22px system-ui,sans-serif";
+            x.fillStyle = "rgba(0,0,0,.55)";
+            x.fillRect(16, H - 56, x.measureText(txt).width + 24, 36);
+            x.fillStyle = "#fff";
+            x.fillText(txt, 28, H - 31);
+            requestAnimationFrame(f);
+          };
+          requestAnimationFrame(f);
+        });
+        r.stop();
+        await done;
+        const blob = new Blob(ch, { type: r.mimeType || "video/webm" }),
+          a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download =
+          "timelapse." + (blob.type.includes("mp4") ? "mp4" : "webm");
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        toast("Video saved");
+      };
+
+      /* ---------- more stats ---------- */
+      const pear = (a, b) => {
+        const n = a.length,
+          ma = a.reduce((s, v) => s + v, 0) / n,
+          mb = b.reduce((s, v) => s + v, 0) / n;
+        let sab = 0,
+          sa = 0,
+          sb = 0;
+        for (let i = 0; i < n; i++) {
+          sab += (a[i] - ma) * (b[i] - mb);
+          sa += (a[i] - ma) ** 2;
+          sb += (b[i] - mb) ** 2;
+        }
+        return sa && sb ? sab / Math.sqrt(sa * sb) : 0;
+      };
+      function insights() {
+        const es = [...entries.values()].filter((e) => e.mood);
+        if (es.length < 5) return "";
+        const avg = (a) => a.reduce((s, v) => s + v, 0) / a.length,
+          out = [];
+        TAGS.forEach((t) => {
+          const w = es
+              .filter((e) => (e.tags || []).includes(t))
+              .map((e) => e.mood),
+            o = es
+              .filter((e) => !(e.tags || []).includes(t))
+              .map((e) => e.mood);
+          if (w.length >= 2 && o.length >= 2)
+            out.push([
+              Math.abs(avg(w) - avg(o)),
+              `${t}: average mood ${avg(w).toFixed(1)} with, ${avg(o).toFixed(1)} without`,
+            ]);
+        });
+        TRK.forEach((k) => {
+          const p = es.filter((e) => e.t && e.t[k.n] !== undefined);
+          if (p.length >= 5) {
+            const r = pear(
+              p.map((e) => e.t[k.n]),
+              p.map((e) => e.mood),
+            );
+            out.push([
+              Math.abs(r),
+              `${k.n}: ${r >= 0 ? "higher" : "lower"} on better-mood days (r = ${r.toFixed(2)})`,
+            ]);
+          }
+        });
+        return out
+          .sort((a, b) => b[0] - a[0])
+          .slice(0, 6)
+          .map((o) => "<li>" + o[1] + "</li>")
+          .join("");
+      }
+      function extraStats() {
+        const T = dn(fmt(new Date())),
+          ds = [...entries.keys()].sort(),
+          { longest } = streaks(),
+          all = [...entries.values()],
+          H = '<h2 style="margin-top:24px">';
+        let h =
+          H +
+          'Milestones</h2><div class="tgs">' +
+          [
+            ["First entry", ds.length, 1],
+            ["7-day streak", longest, 7],
+            ["30-day streak", longest, 30],
+            ["100-day streak", longest, 100],
+            ["365-day streak", longest, 365],
+          ]
+            .map(
+              ([l, v, n]) =>
+                `<span class="tg badge" aria-pressed="${v >= n}">${l}</span>`,
+            )
+            .join("") +
+          "</div>";
+        const dow = new Date(T * 864e5).getUTCDay(),
+          s0 = T - (52 * 7 + dow);
+        let r = "";
+        for (let t = s0; t <= T; t++) {
+          const e = entries.get(key(t)),
+            i = t - s0;
+          r += `<rect x="${Math.floor(i / 7) * 11}" y="${(i % 7) * 11}" width="9" height="9" rx="2" fill="${e ? (e.mood ? `var(--m${e.mood})` : "var(--acc)") : "var(--line)"}"><title>${key(t)}</title></rect>`;
+        }
+        h +=
+          H +
+          `The past year</h2><div style="overflow-x:auto"><svg viewBox="0 0 583 77" style="min-width:520px;width:100%" role="img" aria-label="Year heatmap">${r}</svg></div>`;
+        const rc = (l, es) => {
+          if (!es.length)
+            return `<div class="stat"><b>${l}</b><span>No entries</span></div>`;
+          const m = es.filter((e) => e.mood),
+            a = m.length
+              ? (m.reduce((s, e) => s + e.mood, 0) / m.length).toFixed(1)
+              : "–",
+            best = [...m].sort(
+              (x, y) => y.mood - x.mood || y.date.localeCompare(x.date),
+            )[0],
+            tc = {};
+          es.forEach((e) =>
+            (e.tags || []).forEach((t) => (tc[t] = (tc[t] || 0) + 1)),
+          );
+          const top = Object.entries(tc)
+            .sort((x, y) => y[1] - x[1])
+            .slice(0, 3)
+            .map((x) => x[0])
+            .join(", ");
+          return `<div class="stat"><b>${l}</b><span>${es.length} entries, average mood ${a}${best ? ". Best day: " + nice(best.date) : ""}${top ? ". Top tags: " + top : ""}</span></div>`;
+        };
+        h +=
+          H +
+          'Recaps</h2><div class="stats">' +
+          rc(
+            "Last 7 days",
+            all.filter((e) => dn(e.date) > T - 7),
+          ) +
+          rc(
+            "This month",
+            all.filter(
+              (e) => e.date.slice(0, 7) === fmt(new Date()).slice(0, 7),
+            ),
+          ) +
+          "</div>";
+        const ins = insights();
+        if (ins)
+          h +=
+            H +
+            'What goes with a better mood</h2><div class="card" style="margin:0"><ul style="margin:0;padding-left:18px">' +
+            ins +
+            '</ul><div class="muted">Patterns, not proof. Small samples can mislead.</div></div>';
+        const ph = ds.filter((d) => entries.get(d).photo);
+        if (ph.length > 1) {
+          const o = ph
+            .map((d) => `<option value="${d}">${nice(d)}</option>`)
+            .join("");
+          h +=
+            H +
+            `Compare any two days</h2><div class="row"><select id="cmpA" style="width:auto" aria-label="Left day">${o}</select><select id="cmpB" style="width:auto" aria-label="Right day">${o}</select></div><div class="cmp" style="margin-top:10px"><img id="cmpImgB" alt="Right day"><img id="cmpImgA" alt="Left day"></div><input type="range" id="cmpR" min="0" max="100" value="50" aria-label="Reveal">`;
+        }
+        return h;
+      }
+      function wireCmp() {
+        const A = $("#cmpA");
+        if (!A) return;
+        const B = $("#cmpB");
+        A.value = A.options[0].value;
+        B.value = B.options[B.options.length - 1].value;
+        const up = () => {
+          $("#cmpImgA").src = photoUrl(entries.get(A.value));
+          $("#cmpImgB").src = photoUrl(entries.get(B.value));
+          $("#cmpImgA").style.clipPath =
+            `inset(0 ${100 - $("#cmpR").value}% 0 0)`;
+        };
+        A.onchange = B.onchange = $("#cmpR").oninput = up;
+        up();
+      }
 
       /* ---------- start ---------- */
       (async () => {
